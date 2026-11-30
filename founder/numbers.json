@@ -1,0 +1,25 @@
+{
+  "business": "Ledgerline: invoicing + bank/gateway reconciliation for small businesses",
+  "unit": "subscriber-month (Growth plan)",
+  "price": 25.00,
+  "variable": [
+    {"label": "Infra per user (serverless + DB + storage) [estimate]", "cost": 0.50},
+    {"label": "Stripe billing fee 2.9% + $0.30 [published US rate]", "cost": 1.03},
+    {"label": "Transactional email via SES, ~2,000/mo at $0.10/1k [published]", "cost": 0.20},
+    {"label": "LLM parsing for messy PDF lines [estimate]", "cost": 0.15},
+    {"label": "Support time allowance [estimate]", "cost": 0.75}
+  ],
+  "fixed_monthly": [
+    {"label": "Base hosting, DB, monitoring [estimate]", "cost": 60},
+    {"label": "Domain, workspace email, tools [estimate]", "cost": 45},
+    {"label": "Paid acquisition budget [estimate]", "cost": 600}
+  ],
+  "startup": [
+    {"label": "Legal review of terms/privacy [estimate]", "cost": 600},
+    {"label": "Domain + brand assets [estimate]", "cost": 150},
+    {"label": "Launch ads + CA/bookkeeper partner outreach [estimate]", "cost": 1200}
+  ],
+  "days_per_month": 1,
+  "plan_per_day": 300,
+  "ramp_per_day": [8, 20, 35, 55, 75, 95, 120, 145, 170, 200, 230, 260]
+}

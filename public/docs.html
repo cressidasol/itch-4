@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledgerline API</title><link rel="stylesheet" href="/public/base.css"><link rel="stylesheet" href="/public/legal.css">
+<style>
+  .wrap { max-width: 860px; margin: 0 auto; padding: 48px 16px 90px; }
+  h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-variation-settings: 'opsz' 144, 'WONK' 1; }
+  h2 { font-size: 1.8rem; margin: 48px 0 10px; }
+  pre { background: var(--night); color: var(--ice); padding: 18px; border-radius: 12px; overflow-x: auto; font: .8rem/1.7 var(--mono); }
+  code { font-family: var(--mono); font-size: .88em; }
+  p, li { color: color-mix(in srgb, var(--fg) 80%, transparent); }
+</style></head><body><div class="wrap">
+<p><a href="/">← Ledgerline</a></p>
+<h1>API &amp; webhooks</h1>
+<p>Authenticate with your API key from Settings: <code>Authorization: Bearer ll_live_…</code>. Send JSON. Amounts you send are in major units (rupees, dollars); amounts we return are in minor units (paise, cents).</p>
+
+<h2>Create invoices</h2>
+<pre>POST /api/invoices
+{
+  "client": { "name": "Acme Solutions", "email": "ap@acme.in", "tax_id": "27AAACA1234F1Z5", "state": "Maharashtra" },
+  "items": [ { "description": "Retainer, March", "hsn": "998361", "qty": 1, "unit_price": 42372.88 } ],
+  "issue_date": "2026-03-01",      // optional, default today
+  "due_days": 15,                  // or "due_date"
+  "tax_rate": 18,                  // optional, default from Settings
+  "tax_inclusive": false,          // true if unit prices already include tax
+  "number": "INV-0042",            // optional, auto-numbered otherwise
+  "external_id": "erp-9912"        // optional, unique per account: safe retries
+}</pre>
+<p>Bulk: <code>POST /api/invoices</code> with <code>{"invoices": [ … up to 1000 … ]}</code>. Returns <code>{created, errors:[{row, error}]}</code>.</p>
+
+<h2>Read</h2>
+<pre>GET /api/invoices            // all invoices with balance, state, pay_url, portal_url
+GET /api/invoices/:id        // one invoice + its payments
+GET /api/clients
+GET /api/bank-lines
+GET /api/export.csv          // accountant export</pre>
+
+<h2>Payments and bank lines</h2>
+<pre>POST /api/invoices/:id/payments   { "amount": 5000, "date": "2026-03-10", "reference": "UTR 1234" }
+POST /api/bank-lines              { "lines": [ { "date": "2026-03-10", "amount": 4576271, "narration": "NEFT ACME PVT LTD" } ] }
+                                  // amount here is minor units, as produced by the in-browser parser</pre>
+
+<h2>Website checkout webhook</h2>
+<p>For any custom checkout. Sign the raw body with your webhook secret (Integrations page). A new paid invoice is created, unless <code>invoice_ref</code> names an existing invoice (its number or pay token), in which case that invoice is paid. Repeats of the same <code>order_id</code> are ignored.</p>
+<pre>POST /hooks/&lt;your-id&gt;/universal
+X-Ledgerline-Signature: hex(HMAC_SHA256(body, webhook_secret))
+
+{ "order_id": "web_1042", "amount": 4999, "currency": "INR",
+  "customer": { "name": "Riya", "email": "riya@example.com" }, "description": "Annual plan" }</pre>
+<pre>// Node.js
+const body = JSON.stringify(order);
+const sig = require('crypto').createHmac('sha256', process.env.LEDGERLINE_WHSEC).update(body).digest('hex');
+await fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'application/json', 'X-Ledgerline-Signature': sig } });</pre>
+
+<h2>Gateways</h2>
+<ul>
+  <li><b>Stripe</b>: <code>/hooks/&lt;id&gt;/stripe</code>, events <code>checkout.session.completed</code>, <code>payment_intent.succeeded</code>. Verified with your signing secret, 5-minute tolerance.</li>
+  <li><b>Razorpay</b>: <code>/hooks/&lt;id&gt;/razorpay</code>, events <code>payment.captured</code>, <code>payment_link.paid</code>.</li>
+  <li><b>Cashfree</b>: <code>/hooks/&lt;id&gt;/cashfree</code>, <code>PAYMENT_SUCCESS_WEBHOOK</code>.</li>
+  <li><b>PayPal</b>: <code>/hooks/&lt;id&gt;/paypal</code>, <code>PAYMENT.CAPTURE.COMPLETED</code>, verified through PayPal's verification API.</li>
+</ul>
+<p>To pay an existing invoice from your own gateway integration, put the invoice's pay token or number in the payment's <code>metadata.invoice_ref</code> (Stripe) or <code>notes.invoice_ref</code> (Razorpay).</p>
+
+<h2>Bank alert emails</h2>
+<p>Forward your bank's credit alerts to your private address (<code>reconcile+&lt;id&gt;@…</code>, shown on the Reconcile page). Each alert becomes a bank line and is matched immediately.</p>
+</div>
+<footer class="site-foot">
+  <nav aria-label="Legal"><b>Legal</b>
+    <a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/cookies">Cookies</a><a href="/refund">Refunds &amp; cancellation</a>
+    <a href="/disclaimer">Disclaimer</a><a href="/aup">Acceptable use</a><a href="/dmca">Copyright / DMCA</a><a href="/delete-account">Delete account</a><a href="/contact">Legal contact</a>
+  </nav>
+  <nav aria-label="Company"><b>Company</b><a href="/about">About</a><a href="/pricing">Pricing</a><a href="/docs">API docs</a>
+    <a href="mailto:grievance@ledgerline.app">grievance@ledgerline.app</a><!-- POLICIES-TODO: confirm --></nav>
+  <p>© 2026 Ledgerline. Not a bank. Not tax advice.</p>
+</footer>
+</body></html>

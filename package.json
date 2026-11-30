@@ -1,0 +1,13 @@
+{
+  "name": "ledgerline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Invoicing + reconciliation for small businesses: gateway webhooks, bank statements and manual/API invoices into one ledger.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  }
+}

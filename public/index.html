@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledgerline: invoices that reconcile themselves</title>
+<meta name="description" content="Checkout webhooks, bank statements and your own invoices in one ledger. Ledgerline matches every payment, including TDS cuts, wire fees and lump-sum transfers. $25/month.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2306131d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a9d6e5' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23ff5a36'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/public/base.css">
+<style>
+  html, body { overflow-x: clip; }
+  body { background: var(--snow); color: var(--night); }
+  .dark { background: var(--night); color: var(--ice); }
+  .gut { padding-inline: max(16px, 5vw); }
+  .kicker { font: 600 .72rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+
+  /* ---------- nav ---------- */
+  nav { position: absolute; z-index: 20; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding-block: 22px; color: var(--ice); }
+  .mark { font: italic 600 1.55rem/1 var(--display); font-variation-settings: 'opsz' 144, 'WONK' 1, 'SOFT' 100; text-decoration: none; display: flex; align-items: center; gap: .45em; }
+  .mark i { width: .8em; height: .8em; border-radius: 50%; border: 2px solid var(--glacier); display: grid; place-items: center; }
+  .mark i::after { content: ''; width: .28em; height: .28em; border-radius: 50%; background: var(--flare); }
+  nav .links { display: flex; gap: clamp(10px, 2.4vw, 28px); align-items: center; font-size: .92rem; }
+  nav .links a:not(.btn) { text-decoration: none; opacity: .8; }
+  nav .links a:not(.btn):hover { opacity: 1; }
+  nav .btn { color: var(--ice); border-color: rgba(230, 240, 238, .4); }
+  @media (max-width: 720px) { nav .links a.hide-sm { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: max(760px, 100svh); overflow: hidden; isolation: isolate; }
+  #polar, #rope { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #polar { z-index: -1; }
+  #rope { z-index: 2; pointer-events: none; }
+  .hero-copy { position: relative; z-index: 3; padding-top: 150px; max-width: 760px; pointer-events: none; }
+  .hero-copy > * { pointer-events: auto; }
+  .h-a { display: block; font: italic 300 clamp(2.1rem, 5.2vw, 4.4rem)/1 var(--display); font-variation-settings: 'opsz' 144, 'SOFT' 100; color: var(--glacier); }
+  .h-b { display: block; font: 900 clamp(3.2rem, 10.5vw, 9.6rem)/.86 var(--display); font-variation-settings: 'opsz' 144, 'WONK' 1, 'SOFT' 0; letter-spacing: -.045em; margin: .06em 0 .04em -.04em;
+    color: var(--snow); text-shadow: 1px 1px 0 var(--flare), 2px 2px 0 var(--flare), 3px 3px 0 var(--flare), 4px 4px 0 var(--flare-ink), 5px 5px 0 var(--flare-ink), 6px 6px 0 var(--flare-ink), 7px 7px 0 #7a2510, 8px 8px 0 #7a2510, 9px 9px 18px #000a;
+    transition: font-variation-settings .6s; }
+  .h-b:hover { font-variation-settings: 'opsz' 9, 'WONK' 1, 'SOFT' 100; }
+  .h-c { display: inline-block; font: 600 clamp(1rem, 2vw, 1.35rem)/1 var(--mono); color: var(--aurora); letter-spacing: -.02em; border-bottom: 2px solid; padding-bottom: 4px; }
+  .lede { font-size: clamp(1.02rem, 1.6vw, 1.22rem); max-width: 34em; color: #c9dad9; margin: 28px 0 30px; }
+  .lede b { color: var(--snow); font-weight: 600; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .cta .btn.ghost { color: var(--ice); border-color: rgba(230, 240, 238, .35); }
+  .cta small { color: var(--muted); font-family: var(--mono); font-size: .75rem; width: 100%; margin-top: 6px; }
+  .legend { position: absolute; z-index: 3; left: max(16px, 5vw); bottom: 26px; display: flex; gap: 18px; flex-wrap: wrap; font: .72rem/1 var(--mono); color: var(--muted); letter-spacing: .06em; }
+  .legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: var(--c); vertical-align: 0; }
+  .hint { position: absolute; z-index: 3; right: max(16px, 5vw); bottom: 26px; font: .72rem/1 var(--mono); color: var(--muted); }
+
+  /* the hanging invoice */
+  .hang { position: absolute; z-index: 4; left: 0; top: 0; width: 290px; height: 390px; transform-style: preserve-3d; cursor: grab; touch-action: none; will-change: transform; --s: 1; }
+  .hang:active { cursor: grabbing; }
+  .hang .flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2, .9, .2, 1.15); }
+  .hang.flipped .flip { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 4px; padding: 30px 22px 18px; background: #fffdf8; color: var(--night);
+    box-shadow: inset 0 0 0 1px #0001, 0 40px 60px -20px #000c, 0 8px 18px -6px #0008; overflow: hidden; }
+  .face::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, #fff8 48%, transparent 62%); transform: translateX(var(--sheen, -60%)); pointer-events: none; }
+  .face.back { transform: rotateY(180deg); background: var(--deep); color: var(--ice); }
+  .clip { position: absolute; z-index: 2; left: 50%; top: -14px; width: 58px; height: 30px; transform: translateX(-50%) translateZ(2px); border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(#d9e3e6, #8ea4ad 60%, #c6d3d8); box-shadow: 0 3px 4px #0006, inset 0 1px #fff; }
+  .clip::after { content: ''; position: absolute; left: 50%; top: 5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--night); box-shadow: inset 0 1px 2px #000; }
+  .inv-h { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--night); padding-bottom: 8px; }
+  .inv-h b { font: 800 .7rem var(--mono); letter-spacing: .14em; }
+  .inv-h span { font: italic 600 1.15rem var(--display); }
+  .inv-row { display: flex; justify-content: space-between; font: .72rem/1.9 var(--mono); border-bottom: 1px dashed #06131d22; }
+  .inv-tot { display: flex; justify-content: space-between; font: 800 1rem var(--mono); margin-top: 10px; padding-top: 8px; border-top: 2px solid var(--night); }
+  .stamp { position: absolute; right: 16px; bottom: 74px; transform: rotate(-12deg); font: 800 1.5rem/1 var(--mono); letter-spacing: .1em; padding: 6px 12px; border: 3px solid; border-radius: 6px; }
+  .stamp.over { color: var(--flare); }
+  .back .stamp { color: var(--aurora); position: static; display: inline-block; transform: rotate(-4deg); margin: 6px 0 16px; }
+  .back dl { margin: 0; font: .72rem/1.5 var(--mono); }
+  .back dt { color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: .62rem; margin-top: 10px; }
+  .back dd { margin: 0; color: var(--snow); }
+
+  @media (max-width: 900px) {
+    .hero { min-height: 1080px; }
+    .hero-copy { padding-top: 120px; }
+    .hang { --s: .78; }
+  }
+
+  /* ---------- ticker ---------- */
+  .ticker { background: var(--flare); color: var(--night); overflow: hidden; white-space: nowrap; border-block: 2px solid var(--night); }
+  .ticker div { display: inline-block; padding: 14px 0; font: 800 clamp(1rem, 2.2vw, 1.5rem)/1 var(--display); font-variation-settings: 'opsz' 144, 'WONK' 1; animation: tick 38s linear infinite; }
+  .ticker em { font-style: normal; font-family: var(--mono); font-weight: 400; font-size: .7em; margin: 0 1.2em; vertical-align: .15em; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+
+  /* ---------- sections ---------- */
+  section { padding-block: clamp(72px, 10vw, 140px); position: relative; }
+  .sec-n { font: 900 clamp(5rem, 16vw, 13rem)/.8 var(--display); font-variation-settings: 'opsz' 144, 'WONK' 1; color: transparent; -webkit-text-stroke: 1.5px currentColor; opacity: .22; position: absolute; right: max(16px, 4vw); top: 40px; pointer-events: none; }
+  .sec-h { font-size: clamp(2.3rem, 6vw, 5rem); max-width: 14ch; }
+  .sec-h em { font-style: italic; font-weight: 300; font-variation-settings: 'opsz' 144, 'SOFT' 100; color: var(--flare); }
+  .sec-p { max-width: 36em; font-size: 1.1rem; color: #3b5566; margin-top: 20px; }
+  .dark .sec-p { color: #a9c0c8; }
+
+  /* pipelines + 3D ledger stack */
+  .pipes { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: center; margin-top: 60px; }
+  @media (max-width: 900px) { .pipes { grid-template-columns: 1fr; } }
+  .pipe { border-top: 2px solid var(--night); padding: 22px 0 26px; display: grid; grid-template-columns: 70px 1fr; gap: 14px; }
+  .pipe .n { font: 800 .8rem var(--mono); color: var(--flare); }
+  .pipe h3 { font-size: 1.7rem; font-variation-settings: 'opsz' 60, 'WONK' 1; }
+  .pipe p { margin: 8px 0 10px; color: #3b5566; }
+  .pipe code { font: .74rem var(--mono); background: var(--ice); padding: 4px 8px; border-radius: 6px; display: inline-block; word-break: break-all; }
+  .stage { perspective: 1400px; height: 520px; display: grid; place-items: center; }
+  @media (max-width: 560px) { .stage { height: 400px; overflow: hidden; } .stack { width: 240px; height: 300px; } }
+  .stack { position: relative; width: 300px; height: 380px; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-38deg); transition: transform .2s ease-out; }
+  .sheet { position: absolute; inset: 0; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #06131d18; transform: translateZ(calc(var(--i) * 16px)); padding: 18px 16px; }
+  .sheet:nth-child(odd) { background: #fbfcfa; }
+  .sheet.top { background: var(--night); color: var(--ice); padding: 20px; box-shadow: 0 0 0 1px var(--trench); }
+  .sheet.top .row { display: flex; justify-content: space-between; font: .7rem/2.2 var(--mono); border-bottom: 1px solid var(--trench); animation: rowin 6s infinite; animation-delay: calc(var(--d) * .9s); opacity: 0; }
+  .sheet.top .row b { color: var(--aurora); font-weight: 600; }
+  .sheet.top .row i { font-style: normal; color: var(--flare); }
+  @keyframes rowin { 0%, 4% { opacity: 0; transform: translateX(-30px); } 10%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .beam { position: absolute; width: 12px; height: 220px; transform-origin: bottom; border-radius: 6px; left: calc(50% - 6px); bottom: 50%; background: linear-gradient(var(--c), transparent); opacity: .8; transform: translateZ(140px) rotate(var(--a)) translateY(-120px); filter: blur(.3px); }
+
+  /* demo */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 50px; }
+  @media (max-width: 900px) { .demo { grid-template-columns: 1fr; } }
+  .panel { background: var(--deep); border: 1px solid var(--trench); border-radius: var(--r); padding: 18px; min-width: 0; }
+  .panel h4 { margin: 0 0 12px; font: 600 .72rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--glacier); display: flex; justify-content: space-between; gap: 10px; }
+  .panel textarea { background: var(--night); border-color: var(--trench); color: var(--ice); font: .76rem/1.7 var(--mono); min-height: 230px; resize: vertical; }
+  .panel table { font-size: .82rem; }
+  .panel th { border-color: var(--glacier); color: var(--muted); }
+  .panel td { border-color: var(--trench); }
+  .res { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .res li { border: 1px solid var(--trench); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; animation: pop .5s backwards; animation-delay: calc(var(--i) * .18s); }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+  .res .top { display: flex; justify-content: space-between; gap: 10px; font: .78rem var(--mono); flex-wrap: wrap; }
+  .chip { font: 700 .64rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: .4em .6em; border-radius: 4px; background: var(--c, var(--trench)); color: var(--night); }
+  .conf { height: 4px; background: var(--trench); border-radius: 4px; overflow: hidden; }
+  .conf i { display: block; height: 100%; background: var(--c, var(--glacier)); width: calc(var(--v) * 100%); }
+  .res .why { font-size: .82rem; color: #a9c0c8; }
+  .drop { border: 1.5px dashed var(--trench); border-radius: 10px; padding: 10px; text-align: center; font: .74rem var(--mono); color: var(--muted); margin-top: 10px; cursor: pointer; }
+  .drop.on { border-color: var(--flare); color: var(--flare); }
+
+  /* awkward payments */
+  .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; margin-top: 56px; border-top: 2px solid var(--night); }
+  .case { padding: 26px 22px 30px 0; border-right: 1px solid #06131d22; perspective: 800px; }
+  .case:last-child { border-right: 0; }
+  .case + .case { padding-left: 22px; }
+  .case h3 { font-size: 1.45rem; margin: 14px 0 10px; font-variation-settings: 'opsz' 40, 'WONK' 1; }
+  .case p { color: #3b5566; margin: 0; font-size: .95rem; }
+  .slip { font: .72rem/1.7 var(--mono); background: var(--ice); border-radius: 8px; padding: 12px; transform: rotateX(18deg) rotateZ(-2deg); transition: transform .4s; box-shadow: 0 14px 20px -14px #06131d66; }
+  .case:hover .slip { transform: none; }
+  .slip b { color: var(--flare-ink); }
+  .slip s { color: var(--muted); }
+  @media (max-width: 760px) { .case, .case + .case { padding: 22px 0; border-right: 0; border-bottom: 1px solid #06131d22; } }
+
+  /* portal + dunning */
+  .duo { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(24px, 5vw, 70px); align-items: center; margin-top: 50px; }
+  @media (max-width: 900px) { .duo { grid-template-columns: 1fr; } }
+  .tilt { perspective: 1200px; }
+  .portal { background: #fff; border-radius: 14px; padding: 22px; transform: rotateY(-16deg) rotateX(8deg); box-shadow: -30px 40px 60px -30px #06131d66; transition: transform .6s; color: var(--night); }
+  .tilt:hover .portal { transform: rotateY(-4deg) rotateX(2deg); }
+  .portal .bar { height: 6px; background: var(--flare); border-radius: 6px 6px 0 0; margin: -22px -22px 18px; }
+  .portal h4 { font: 600 1.6rem var(--display); margin: 0 0 4px; font-variation-settings: 'WONK' 1; }
+  .portal table { font-size: .8rem; }
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--night); }
+  .timeline li { padding: 0 0 26px 24px; position: relative; }
+  .timeline li::before { content: ''; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--snow); border: 2px solid var(--night); }
+  .timeline li:last-child::before { background: var(--flare); border-color: var(--flare); }
+  .timeline b { font: 700 .78rem var(--mono); display: block; }
+  .timeline span { color: #3b5566; font-size: .95rem; }
+
+  /* pricing */
+  .prices { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 16px; margin-top: 56px; align-items: stretch; }
+  @media (max-width: 960px) { .prices { grid-template-columns: 1fr; } }
+  .tier { border: 1px solid var(--trench); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .tier h3 { font-size: 1.5rem; font-variation-settings: 'WONK' 1; }
+  .tier .amt { font: 900 3.2rem/1 var(--display); font-variation-settings: 'opsz' 144; letter-spacing: -.04em; }
+  .tier .amt small { font: 500 .9rem var(--sans); color: var(--muted); letter-spacing: 0; }
+  .tier ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: .95rem; }
+  .tier li::before { content: '+'; font-family: var(--mono); color: var(--flare); margin-right: 10px; }
+  .tier .btn { margin-top: auto; justify-content: center; }
+  .tier.main { background: var(--snow); color: var(--night); border: 0; transform: translateY(-14px) rotate(-.6deg); box-shadow: 14px 14px 0 var(--flare); }
+  .tier.main .btn { border-color: var(--night); }
+  .tier.main .amt { font-size: 4.6rem; }
+  .tier .tag { align-self: flex-start; }
+  .cur { display: inline-flex; border: 1px solid var(--trench); border-radius: 999px; padding: 3px; margin-top: 26px; }
+  .cur button { background: none; border: 0; padding: .4em 1em; border-radius: 999px; cursor: pointer; font: 600 .8rem var(--mono); color: var(--muted); }
+  .cur button[aria-pressed="true"] { background: var(--ice); color: var(--night); }
+
+  /* dev */
+  .code { background: var(--night); color: var(--ice); border-radius: var(--r); padding: 22px; font: .8rem/1.75 var(--mono); overflow-x: auto; white-space: pre; margin-top: 30px; }
+  .code .c { color: var(--muted); } .code .s { color: var(--aurora); } .code .k { color: var(--flare); }
+
+  /* faq + footer */
+  details { border-top: 1px solid #06131d22; padding: 20px 0; }
+  details summary { cursor: pointer; font: 500 1.3rem var(--display); list-style: none; display: flex; justify-content: space-between; gap: 20px; }
+  details summary::after { content: '+'; font-family: var(--mono); color: var(--flare); }
+  details[open] summary::after { content: '−'; }
+  details p { color: #3b5566; max-width: 52em; }
+  footer { padding-block: 60px 40px; }
+  footer .big { font: italic 300 clamp(3rem, 12vw, 11rem)/.85 var(--display); font-variation-settings: 'opsz' 144, 'SOFT' 100; letter-spacing: -.05em; color: var(--trench); margin: 0 0 40px; }
+  footer .cols { display: flex; flex-wrap: wrap; gap: 14px 28px; font-size: .9rem; justify-content: space-between; }
+  footer a { text-decoration: none; color: var(--glacier); }
+  footer a:hover { color: var(--flare); }
+</style>
+</head>
+<body>
+
+<header class="hero dark">
+  <canvas id="polar" aria-hidden="true"></canvas>
+  <canvas id="rope" aria-hidden="true"></canvas>
+  <nav class="gut">
+    <a class="mark" href="/"><i></i>Ledgerline</a>
+    <div class="links">
+      <a class="hide-sm" href="#pipes">How it works</a>
+      <a class="hide-sm" href="#demo">Try it</a>
+      <a class="hide-sm" href="#pricing">Pricing</a>
+      <a href="/login">Sign in</a>
+      <a class="btn sm" href="/signup">Start free</a>
+    </div>
+  </nav>
+
+  <div class="hero-copy gut">
+    <h1>
+      <span class="h-a">Invoices that</span>
+      <span class="h-b">reconcile</span>
+      <span class="h-c">themselves.</span>
+    </h1>
+    <p class="lede">Your website checkout, your bank account and your own invoices feed <b>one ledger</b>. Ledgerline matches every payment, even when a client <b>deducts TDS</b>, the bank takes a <b>wire fee</b> or three invoices arrive in <b>one transfer</b>.</p>
+    <div class="cta">
+      <a class="btn hot" href="/signup">Start 14-day free trial</a>
+      <a class="btn ghost" href="#demo">Run the matcher on a statement</a>
+      <small>$25/mo (₹1,999) after trial · no card to start · cancel any time</small>
+    </div>
+  </div>
+
+  <div class="hang" id="hang" role="button" tabindex="0" aria-label="Sample invoice. Press to flip and see how it was reconciled.">
+    <div class="clip"></div>
+    <div class="flip">
+      <div class="face front">
+        <div class="inv-h"><b>TAX INVOICE</b><span>INV-0042</span></div>
+        <div style="font:.68rem/1.6 var(--mono);margin:12px 0 14px;color:#3b5566">Billed to <b style="color:var(--night)">Acme Solutions</b><br>GSTIN 27AAACA1234F1Z5 · Due 15 Mar</div>
+        <div class="inv-row"><span>Brand strategy (SAC 998361)</span><span>30,000</span></div>
+        <div class="inv-row"><span>Landing page build</span><span>12,372.88</span></div>
+        <div class="inv-row"><span>CGST 9%</span><span>3,813.56</span></div>
+        <div class="inv-row"><span>SGST 9%</span><span>3,813.56</span></div>
+        <div class="inv-tot"><span>Total</span><span>₹50,000</span></div>
+        <div class="stamp over">OVERDUE</div>
+        <div style="position:absolute;left:22px;right:22px;bottom:16px;font:.6rem var(--mono);color:var(--muted);display:flex;justify-content:space-between"><span>tap to flip</span><span>drag to swing</span></div>
+      </div>
+      <div class="face back">
+        <div class="inv-h" style="border-color:var(--trench)"><b style="color:var(--glacier)">RECONCILED</b><span>INV-0042</span></div>
+        <div class="stamp">PAID</div>
+        <dl>
+          <dt>Bank line</dt><dd>NEFT CR-HDFC0001-ACME PVT LTD</dd>
+          <dt>Matched by</dt><dd>Client name, 1.00 · amount explained</dd>
+          <dt>Received</dt><dd>₹45,762.71 on 10 Mar</dd>
+          <dt>TDS withheld (10% of ₹42,372.88)</dt><dd>₹4,237.29, settled automatically</dd>
+          <dt>Time spent by you</dt><dd style="color:var(--aurora)">0 minutes</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend" aria-hidden="true">
+    <span style="--c:var(--flare)">checkout webhooks</span>
+    <span style="--c:var(--glacier)">bank credits</span>
+    <span style="--c:var(--aurora)">API &amp; CSV</span>
+  </div>
+  <div class="hint" aria-hidden="true">all of it flows to one pole ↓</div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div>
+  Stripe <em>webhook</em> Razorpay <em>webhook</em> Cashfree <em>webhook</em> PayPal <em>webhook</em> NEFT <em>statement</em> RTGS <em>statement</em> IMPS <em>alert</em> UPI <em>alert</em> ACH <em>statement</em> Wire <em>statement</em> SEPA <em>statement</em> REST <em>API</em> CSV <em>bulk</em> &nbsp;
+  Stripe <em>webhook</em> Razorpay <em>webhook</em> Cashfree <em>webhook</em> PayPal <em>webhook</em> NEFT <em>statement</em> RTGS <em>statement</em> IMPS <em>alert</em> UPI <em>alert</em> ACH <em>statement</em> Wire <em>statement</em> SEPA <em>statement</em> REST <em>API</em> CSV <em>bulk</em> &nbsp;
+</div></div>
+
+<section id="pipes" class="gut">
+  <div class="sec-n">01</div>
+  <p class="kicker" style="color:var(--flare)">Three pipes · one ledger</p>
+  <h2 class="sec-h">However they pay, it lands in <em>one place.</em></h2>
+  <p class="sec-p">No ERP, no bookkeeper chasing spreadsheets. Three ways money comes in, each wired straight into the same ledger, so your receivables are right the moment the money moves.</p>
+  <div class="pipes">
+    <div>
+      <div class="pipe"><span class="n">01 / WEB</span><div><h3>Checkout &amp; gateways</h3>
+        <p>Someone pays on your site. The webhook arrives, a tax invoice is created and marked paid, and the receipt goes out. Nobody types anything.</p>
+        <code>POST /hooks/your-id/razorpay</code></div></div>
+      <div class="pipe"><span class="n">02 / BANK</span><div><h3>Bank transfers</h3>
+        <p>Drop a CSV, Excel or PDF statement, or forward bank alert emails. Credits are matched by reference, then amount and date (±7 days), then client name.</p>
+        <code>reconcile+your-id@in.ledgerline.app</code></div></div>
+      <div class="pipe"><span class="n">03 / OPS</span><div><h3>Dashboard, API &amp; CSV</h3>
+        <p>Raise invoices by hand, bulk-upload a CSV, or push them from your own site or ERP. Overdue ones get reminder emails automatically.</p>
+        <code>POST /api/invoices · Bearer ll_live_…</code></div></div>
+    </div>
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="stack" id="stack">
+        <div class="sheet" style="--i:0"></div><div class="sheet" style="--i:1"></div><div class="sheet" style="--i:2"></div>
+        <div class="sheet" style="--i:3"></div><div class="sheet" style="--i:4"></div>
+        <div class="sheet top" style="--i:5">
+          <div class="kicker" style="color:var(--glacier);margin-bottom:10px">Ledger · live</div>
+          <div class="row" style="--d:0"><span>razorpay pay_N8x</span><b>+₹4,999</b></div>
+          <div class="row" style="--d:1"><span>NEFT ACME PVT</span><b>INV-0042</b></div>
+          <div class="row" style="--d:2"><span>TDS 10% settled</span><i>₹4,237</i></div>
+          <div class="row" style="--d:3"><span>api · INV-0051</span><b>created</b></div>
+          <div class="row" style="--d:4"><span>ACH INITECH</span><b>2 invoices</b></div>
+          <div class="row" style="--d:5"><span>reminder · day 7</span><i>sent</i></div>
+        </div>
+        <div class="beam" style="--c:var(--flare);--a:-28deg"></div>
+        <div class="beam" style="--c:var(--glacier);--a:0deg"></div>
+        <div class="beam" style="--c:var(--aurora);--a:28deg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" class="gut dark">
+  <div class="sec-n">02</div>
+  <p class="kicker" style="color:var(--aurora)">The real engine, in your browser</p>
+  <h2 class="sec-h" style="max-width:16ch">Paste a statement. Watch it <em>match.</em></h2>
+  <p class="sec-p">This is the same matching code the app runs. Edit the bank lines or drop your own CSV. It is parsed on your device and never uploaded.</p>
+  <div class="demo">
+    <div class="panel">
+      <h4><span>Bank statement (CSV)</span><button class="btn sm hot" id="run">Run matcher</button></h4>
+      <textarea id="csv" spellcheck="false" aria-label="Bank statement CSV">Date,Narration,Withdrawal,Deposit
+10/03/2026,NEFT CR-HDFC0001-ACME PVT LTD-N0631,,"45,762.71"
+11/03/2026,UPI/GLOBEX/pay for INV0043,,"11,800.00"
+12/03/2026,IMPS 6012 UMBRELLA HEALTH,,"7,777.00"
+13/03/2026,ACH INITECH LLC PMT,,"5,500.00"
+14/03/2026,RTGS WAYNE ENTERPRISES,,"19,820.00"
+14/03/2026,POS COFFEE HOUSE,240.00,
+15/03/2026,NEFT UNKNOWN SENDER 9931,,"3,333.00"</textarea>
+      <div class="drop" id="drop" tabindex="0" role="button">or drop your own .csv here (stays on your device)</div>
+      <h4 style="margin-top:18px"><span>Open invoices</span></h4>
+      <div class="scroll-x"><table id="open"></table></div>
+    </div>
+    <div class="panel" aria-live="polite">
+      <h4><span>Matches</span><span id="score"></span></h4>
+      <ul class="res" id="res"><li style="color:var(--muted)">Press “Run matcher”.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="gut">
+  <div class="sec-n">03</div>
+  <p class="kicker" style="color:var(--flare)">Where cheap tools give up</p>
+  <h2 class="sec-h">The awkward payments, <em>handled.</em></h2>
+  <p class="sec-p">Clients rarely pay the exact number on the invoice. Ledgerline works out why the amount is different and closes the invoice properly, so your receivables are not full of ₹180 leftovers.</p>
+  <div class="cases">
+    <div class="case"><div class="slip">INV-0043 <s>₹11,800</s><br>received <b>₹10,800</b><br>= 10% TDS on ₹10,000</div>
+      <h3>TDS withheld</h3><p>Detects 1%, 2%, 5% and 10% deductions on the taxable value and records them as TDS receivable, not as a short payment.</p></div>
+    <div class="case"><div class="slip">INV-0047 <s>$2,000.00</s><br>received <b>$1,975.00</b><br>= wire fee $25</div>
+      <h3>Bank &amp; gateway fees</h3><p>Small shortfalls up to 3.5% or 50.00 are treated as fees and settled. Anything bigger stays open as a partial payment.</p></div>
+    <div class="case"><div class="slip">ACH INITECH <b>$5,500</b><br>= INV-0044 $2,500<br>+ INV-0045 $3,000</div>
+      <h3>Lump-sum transfers</h3><p>One transfer that covers several invoices is split across that client's open invoices when the amounts add up exactly.</p></div>
+    <div class="case"><div class="slip">bank says <b>ACME PVT LTD</b><br>you wrote <b>Acme Solutions</b><br>score 1.00</div>
+      <h3>Names that don't match</h3><p>Ignores PVT, LTD, LLC, NEFT, IMPS and other noise, then compares what's left. Close calls wait for one click from you.</p></div>
+  </div>
+</section>
+
+<section class="gut" style="background:var(--ice)">
+  <div class="sec-n">04</div>
+  <p class="kicker" style="color:var(--flare)">Your brand · your domain</p>
+  <h2 class="sec-h">A portal your clients will <em>actually use.</em></h2>
+  <div class="duo">
+    <div class="tilt"><div class="portal">
+      <div class="bar"></div>
+      <div class="kicker" style="color:var(--muted)">Billing portal</div>
+      <h4>Northwind Studio</h4>
+      <p style="margin:0 0 14px;font-size:.85rem;color:#3b5566">Invoices for Acme Solutions · open balance <b class="num">₹61,800</b></p>
+      <div class="scroll-x"><table><thead><tr><th>Invoice</th><th>Due</th><th class="r">Balance</th><th>Status</th></tr></thead><tbody>
+        <tr><td class="mono">INV-0051</td><td>28 Mar</td><td class="r num">₹50,000</td><td><span class="pill open">open</span></td></tr>
+        <tr><td class="mono">INV-0048</td><td>10 Mar</td><td class="r num">₹11,800</td><td><span class="pill overdue">overdue</span></td></tr>
+        <tr><td class="mono">INV-0042</td><td>15 Feb</td><td class="r num">₹0</td><td><span class="pill paid">paid</span></td></tr>
+      </tbody></table></div>
+    </div></div>
+    <div>
+      <p class="sec-p" style="margin-top:0">Every client gets a private link to see all their invoices, download GST/tax PDFs and pay by card, net banking or UPI. Reminders go out from <b class="mono">billing@yourcompany.com</b>, not from us.</p>
+      <ul class="timeline" style="margin-top:28px">
+        <li><b>DAY 0 · DUE</b><span>Invoice and pay link sent with your branding.</span></li>
+        <li><b>DAY +1</b><span>“A friendly reminder”, with the pay link.</span></li>
+        <li><b>DAY +7</b><span>“Second reminder”. Stops the moment the payment matches.</span></li>
+        <li><b>DAY +14</b><span>“Final notice”. You choose the days.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="gut dark">
+  <div class="sec-n">05</div>
+  <p class="kicker" style="color:var(--aurora)">Pricing</p>
+  <h2 class="sec-h">Less than an hour of a bookkeeper's time, <em>per month.</em></h2>
+  <div class="cur" role="group" aria-label="Currency"><button aria-pressed="true" data-c="usd">USD</button><button aria-pressed="false" data-c="inr">INR</button></div>
+  <div class="prices">
+    <div class="tier"><h3>Starter</h3><div class="amt" data-usd="$12" data-inr="₹999">$12<small> /month</small></div>
+      <ul><li>100 invoices a month</li><li>Website &amp; gateway webhooks</li><li>Statement upload matching</li><li>Email reminders</li></ul>
+      <a class="btn ghost" href="/signup" style="color:var(--ice)">Start free</a></div>
+    <div class="tier main"><span class="pill tag" style="color:var(--flare-ink)">Most businesses pick this</span><h3>Growth</h3>
+      <div class="amt" data-usd="$25" data-inr="₹1,999">$25<small> /month</small></div>
+      <ul><li>Unlimited invoices &amp; clients</li><li>Stripe, Razorpay, Cashfree, PayPal + any website</li><li>Bank statements, alert-email inbox, multi-bank</li><li>TDS, fee &amp; lump-sum auto-matching</li><li>White-label client portal &amp; custom sender</li><li>Accountant export (GSTR-1 style columns)</li><li>REST API &amp; CSV bulk upload</li></ul>
+      <a class="btn hot" href="/signup">Start 14-day free trial</a>
+      <small style="color:var(--muted);text-align:center">By subscribing you agree to the <a href="/terms">Terms</a> and <a href="/refund">Refund Policy</a>.</small></div>
+    <div class="tier"><h3>Scale</h3><div class="amt" data-usd="$49" data-inr="₹3,999">$49<small> /month</small></div>
+      <ul><li>Everything in Growth</li><li>Multiple businesses</li><li>Team seats &amp; roles</li><li>Priority support</li></ul>
+      <a class="btn ghost" href="/signup" style="color:var(--ice)">Talk to us</a></div>
+  </div>
+  <p style="color:var(--muted);font-size:.85rem;margin-top:30px">Prices exclude GST/VAT where applicable. Gateway fees are charged by your gateway, not by us.</p>
+</section>
+
+<section class="gut">
+  <div class="sec-n">06</div>
+  <p class="kicker" style="color:var(--flare)">For developers</p>
+  <h2 class="sec-h">Push invoices in <em>one call.</em></h2>
+  <p class="sec-p">Already have a store or an ERP? Send invoices over REST, or sign your own checkout events with your webhook secret. <a href="/docs">Read the API docs</a>.</p>
+<div class="code"><span class="c"># create an invoice (amounts in major units)</span>
+curl https://ledgerline.app/api/invoices \
+  -H <span class="s">"Authorization: Bearer ll_live_…"</span> -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"client":{"name":"Acme Solutions","email":"ap@acme.in","state":"Maharashtra"},
+       "items":[{"description":"Retainer, March","hsn":"998361","qty":1,"unit_price":42372}],
+       "due_days":15}'</span>
+
+<span class="c"># any website checkout → paid invoice + receipt</span>
+<span class="k">body</span>='{"order_id":"web_1042","amount":4999,"currency":"INR","customer":{"email":"r@x.in"}}'
+curl https://ledgerline.app/hooks/<span class="k">$ID</span>/universal -d "$body" \
+  -H <span class="s">"X-Ledgerline-Signature: $(printf %s "$body" | openssl dgst -sha256 -hmac $WHSEC -r | cut -d' ' -f1)"</span></div>
+</section>
+
+<section class="gut" style="padding-top:0">
+  <h2 class="sec-h" style="font-size:clamp(2rem,4vw,3rem);margin-bottom:24px">Questions</h2>
+  <details><summary>Do you connect to my bank?</summary><p>Not directly. You upload statements (CSV, Excel or PDF) or set your bank's alert emails to forward to your private reconcile address. That keeps the price at $25 and means we never hold your bank login.</p></details>
+  <details><summary>Are the invoices GST compliant?</summary><p>Invoices carry your GSTIN, the client's GSTIN, HSN/SAC codes, place of supply, and a CGST + SGST or IGST split based on the two states. You remain responsible for your filings. Check new setups with your CA.</p></details>
+  <details><summary>What happens when the matcher isn't sure?</summary><p>Anything under 90% confidence waits as a suggestion with its reasoning. You confirm it, pick different invoices, or ignore the line. Nothing is closed silently on a guess.</p></details>
+  <details><summary>Where are PDFs stored?</summary><p>They aren't. Each PDF is rendered on demand from the ledger, so there are no stale copies and nothing extra to store.</p></details>
+  <details><summary>Can I leave?</summary><p>Yes. Export every invoice and payment to CSV at any time, then cancel. No contracts.</p></details>
+</section>
+
+<footer class="gut dark">
+  <p class="big">every payment,<br>matched.</p>
+  <div class="cols">
+    <a class="mark" href="/" style="color:var(--ice)"><i></i>Ledgerline</a>
+    <span style="display:flex;gap:10px 18px;flex-wrap:wrap">
+      <a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/cookies">Cookies</a><a href="/refund">Refunds</a><a href="/disclaimer">Disclaimer</a>
+      <a href="/aup">Acceptable use</a><a href="/dmca">Copyright</a><a href="/delete-account">Delete account</a><a href="/contact">Legal contact</a>
+      <a href="/about">About</a><a href="/pricing">Pricing</a><a href="/docs">API</a><a href="mailto:grievance@ledgerline.app">grievance@ledgerline.app</a><!-- POLICIES-TODO: confirm -->
+    </span>
+    <span style="color:var(--muted);font-size:.8rem">© <span id="yr"></span> Ledgerline. Not a bank. Not tax advice.</span>
+  </div>
+</footer>
+
+<script type="module" src="/public/landing.js"></script>
+</body>
+</html>
