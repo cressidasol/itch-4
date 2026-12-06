@@ -10,9 +10,9 @@ Upload the contents of this folder (with `index.html` at the top level) to any s
 - **GitHub Pages:** push these files to a repo, Settings → Pages → deploy from branch root.
 - **cPanel / shared hosting:** upload everything into `public_html/`.
 
-It must be served over http(s). Double-clicking `index.html` from disk will not run the 3D cake or menu, because browsers block JavaScript modules on `file://`. To preview locally:
+You can also just double-click `index.html` to open it from your computer — no server needed.
 
-    python3 -m http.server 8000      # then open http://localhost:8000
+To change the site, edit the source files in the repo's `bakery/` folder, then rebuild this folder with `node bakery/build.mjs`.
 
 ## Pages
 - `index.html` — home with the floating 3D cake (`cake.js`, three.js bundled in `vendor/`)
