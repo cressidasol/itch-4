@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crumb &amp; Glow Bakery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bakery.css">
+</head>
+<body>
+
+
+<header class="hero paper">
+  <div>
+    <span class="kicker">Baked before sunrise</span>
+    <h1>Butter, fire &amp; a little <em>mischief</em>.</h1>
+    <p>Slow-proofed sourdough, apricot frangipane tarts and croissants laminated 81 times. Out of the oven at 6am, gone by noon.</p>
+    <div class="ctas">
+      <a class="btn" href="bakery-items.html">See today's bake</a>
+      <a class="btn ghost" href="bakery-order.html">Order now</a>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="float c"></div><div class="float a"></div><div class="float r"></div>
+    <div class="shadow"></div>
+    <div class="scene" id="cake"></div>
+  </div>
+</header>
+
+<section class="menu paper" id="menu">
+  <span class="kicker">Today's counter</span>
+  <h2>Things worth getting up early for.</h2>
+  <div class="grid" id="featured"></div>
+  <p style="margin-top:40px"><a class="btn ghost" href="bakery-items.html">See all items</a></p>
+</section>
+
+<section class="story paper" id="story">
+  <div>
+    <span class="kicker">Since 2014</span>
+    <h2>One oven, three bakers, zero shortcuts.</h2>
+    <p>We started with a secondhand deck oven and a starter named Gerald. Flour comes from a mill forty miles away, butter from a farm closer than that. Everything is made on the bench behind the counter, so the whole street smells like toast by 5am.</p>
+    <div class="stats">
+      <div class="stat"><b id="n1">0</b>loaves a day</div>
+      <div class="stat"><b id="n2">0</b>hours of proof</div>
+      <div class="stat"><b id="n3">0</b>years of Gerald</div>
+    </div>
+  </div>
+  <div class="cube-wrap"><div class="cube"><div>🥐</div><div>🍞</div><div>🧁</div><div>🍪</div><div>🥖</div><div>🍩</div></div></div>
+</section>
+
+<section class="paper" id="visit">
+  <span class="kicker">Visit</span>
+  <h2>Come hungry. Leave with crumbs.</h2>
+  <ul class="hours">
+    <li><span>Tue – Fri</span><b>6:00 – 15:00</b></li>
+    <li><span>Sat – Sun</span><b>7:00 – 14:00</b></li>
+    <li><span>Monday</span><b>Starter's day off</b></li>
+  </ul>
+  <p>12 Mill Lane, behind the market square.</p>
+  <p style="margin-top:28px"><a class="btn" href="bakery-order.html">Pre-order for pick-up</a></p>
+</section>
+
+<footer><span><b>Crumb&amp;Glow</b> — 12 Mill Lane</span><span>Made by hand, eaten by hand.</span></footer>
+
+<script src="bakery.js"></script>
+<script>
+renderCards(document.getElementById('featured'), ITEMS.slice(0,4), false);
+// build 3-tier CSS cake: each tier = ring of side slats + top disc
+const cake = document.getElementById('cake');
+const tiers = [
+  {r:140,h:80,y:60, side:'#8C1D2F', top:'#FFE1C7'},
+  {r:105,h:70,y:-15,side:'#FFB07A', top:'#FFF6EC'},
+  {r:70, h:60,y:-80,side:'#1FD1E6', top:'#FFF6EC'},
+];
+const N = 28;
+tiers.forEach(t => {
+  const g = document.createElement('div'); g.className='tier';
+  const w = 2*Math.PI*t.r/N + 1;
+  for (let i=0;i<N;i++){
+    const f=document.createElement('div'); f.className='face';
+    const a=360/N*i, shade=0.75+0.25*Math.cos(a*Math.PI/180);
+    Object.assign(f.style,{width:w+'px',height:t.h+'px',left:-w/2+'px',top:t.y-t.h/2+'px',
+      background:`linear-gradient(${t.side},${t.side}) , #000`,filter:`brightness(${shade})`,
+      transform:`rotateY(${a}deg) translateZ(${t.r}px)`});
+    // frosting drip stripe on top edge
+    f.style.boxShadow='inset 0 10px 0 '+t.top;
+    g.appendChild(f);
+  }
+  const d=document.createElement('div'); d.className='disc';
+  Object.assign(d.style,{width:2*t.r+'px',height:2*t.r+'px',left:-t.r+'px',top:-t.r+'px',background:`radial-gradient(${t.top} 60%,#f3d2b4)`,
+    transform:`translateY(${t.y-t.h/2}px) rotateX(90deg)`});
+  g.appendChild(d);
+  cake.appendChild(g);
+});
+// berries on top tier
+for (let i=0;i<6;i++){
+  const b=document.createElement('div'); b.className='berry';
+  const a=i*60;
+  b.style.transform=`translateY(${-80-30-13}px) rotateY(${a}deg) translateZ(42px)`;
+  b.style.left='-13px'; b.style.top='0';
+  cake.appendChild(b);
+}
+
+// hero stage parallax on mouse
+const stage=document.getElementById('stage');
+stage.addEventListener('pointermove',e=>{
+  const r=stage.getBoundingClientRect();
+  stage.style.perspectiveOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;
+});
+
+// count-up stats when visible
+const counts={n1:340,n2:48,n3:12};
+new IntersectionObserver((es,o)=>es.forEach(en=>{
+  if(!en.isIntersecting)return; o.disconnect();
+  Object.entries(counts).forEach(([id,v])=>{let s=0;const el=document.getElementById(id);
+    const t=setInterval(()=>{s=Math.min(v,s+Math.ceil(v/40));el.textContent=s;if(s>=v)clearInterval(t)},30);});
+})).observe(document.querySelector('.stats'));
+
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order — Crumb TITLEamp; Glow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bakery.css">
+</head>
+<body>
+<header class="page-head paper">
+  <span class="kicker">Pre-order</span>
+  <h1>Your basket.</h1>
+</header>
+<section class="order paper" style="padding-top:50px">
+  <div>
+    <h2 style="margin-bottom:20px">Add a few more?</h2>
+    <div class="grid" id="items"></div>
+  </div>
+  <form class="note" id="orderForm">
+    <h3 style="color:var(--red);font-size:1.8rem">Order slip</h3>
+    <ul class="basket" id="basketList"></ul>
+    <p class="total">Total: <span id="total">£0.00</span></p>
+    <label for="name">Your name</label><input id="name" required autocomplete="name">
+    <label for="phone">Phone</label><input id="phone" type="tel" required autocomplete="tel">
+    <label for="date">Pick-up date</label><input id="date" type="date" required>
+    <label for="msg">Notes (cake message, allergies)</label><textarea id="msg" rows="2"></textarea>
+    <button class="btn" type="submit">Place order</button>
+    <p id="thanks" role="status"></p>
+  </form>
+</section>
+<footer><span><b>Crumb&amp;Glow</b> — 12 Mill Lane</span><span>Made by hand, eaten by hand.</span></footer>
+<script src="bakery.js"></script>
+<script>
+renderCards(document.getElementById('items'), ITEMS, true);
+const date = document.getElementById('date');
+date.min = new Date(Date.now() + 864e5).toISOString().slice(0, 10); // earliest: tomorrow
+function renderBasket() {
+  const b = basket.get(), rows = ITEMS.filter((i) => b[i.id]);
+  document.getElementById('basketList').innerHTML = rows.length
+    ? rows.map((i) => `<li><span>${b[i.id]} × ${i.icon} ${i.name}</span><b>${money(b[i.id] * i.price)}</b></li>`).join('')
+    : '<li><span>Basket is empty — add something on the left.</span></li>';
+  document.getElementById('total').textContent = money(rows.reduce((s, i) => s + b[i.id] * i.price, 0));
+}
+renderBasket();
+document.addEventListener('basket', renderBasket);
+document.getElementById('orderForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const thanks = document.getElementById('thanks');
+  if (!Object.keys(basket.get()).length) { thanks.textContent = 'Add at least one item first.'; return; }
+  // shortcut: front-end only, no order is sent anywhere; wire to a backend/email before going live
+  thanks.textContent = `Thanks ${document.getElementById('name').value}! See you on ${date.value}. Total ${document.getElementById('total').textContent}.`;
+  basket.set({}); e.target.reset(); renderBasket();
+  document.querySelectorAll('output[id^=q-]').forEach((o) => (o.textContent = 0));
+});
+</script>
+</body>
+</html>
