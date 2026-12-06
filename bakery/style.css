@@ -23,7 +23,9 @@ html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   font-family: var(--sans);
   color: var(--cocoa);
-  background: var(--cream);
+  background-color: var(--cream);
+  /* paper grain so nothing reads as flat */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .15 0 0 0 0 .12 .22 0 0 0 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -146,7 +148,7 @@ h2 { font-size: clamp(2.4rem, 4.6vw, 3.8rem); }
 /* Cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
 .card {
-  background: var(--paper); border: 1px solid var(--line); border-radius: 28px; padding: 10px;
+  position: relative; background: var(--paper); border: 1px solid transparent; border-radius: 28px; padding: 10px;
   transition: transform .4s cubic-bezier(.3,1.4,.5,1), box-shadow .4s;
 }
 .card:hover { transform: translateY(-6px) rotate(-.6deg); box-shadow: 0 24px 50px -24px rgb(58 37 32 / .4); }
@@ -287,7 +289,9 @@ textarea { resize: vertical; min-height: 70px; }
 .choice label { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1.5px dashed #c2a37f; cursor: pointer; color: var(--cocoa); }
 .choice input { width: auto; accent-color: var(--pine); }
 .choice label:has(input:checked) { background: var(--pine); color: var(--cream); border: 1.5px solid var(--pine); }
-.receipt { position: sticky; top: 100px; padding: 34px 30px 50px; border-radius: 4px 4px 0 0; transform: rotate(.8deg); font-variant-numeric: tabular-nums; background: #f7ecda; }
+.side { position: sticky; top: 100px; }
+.side .hand { position: relative; display: block; margin: 26px 0 0 30px; }
+.receipt { padding: 34px 30px 50px; border-radius: 4px 4px 0 0; transform: rotate(.8deg); font-variant-numeric: tabular-nums; background: #f7ecda; }
 .receipt h3 { font-size: 1.6rem; text-align: center; }
 .receipt .meta { text-align: center; font-size: .75rem; color: var(--cocoa-2); letter-spacing: .14em; text-transform: uppercase; margin: 6px 0 18px; }
 .lines { list-style: none; padding: 10px 0; border-block: 1.5px dashed #b99a74; }
@@ -303,7 +307,53 @@ textarea { resize: vertical; min-height: 70px; }
 .stamp { position: absolute; right: 22px; top: 18px; width: 84px; height: 84px; border-radius: 50%; border: 3px double var(--rose); color: var(--rose); display: grid; place-items: center; text-align: center; font: 700 .62rem/1.25 var(--sans); letter-spacing: .1em; transform: rotate(-14deg); opacity: .55; }
 .err { color: #b4232f; font-size: .9rem; margin-top: 10px; min-height: 1.2em; }
 
+/* ===== Ink sketch layer ===== */
+.ink { position: absolute; width: 90px; color: var(--cocoa); pointer-events: none; overflow: visible; filter: url(#rough); z-index: 2; }
+.ink path {
+  --len: 1200; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: var(--len); stroke-dashoffset: var(--len);
+  transition: stroke-dashoffset 1.8s cubic-bezier(.6,.1,.3,1) var(--delay, 0s);
+}
+.ink path.echo { stroke-width: 1.1; opacity: .5; transform: translate(1.6px, 1.1px); transition-delay: calc(var(--delay, 0s) + .3s); }
+.ink.drawn path { stroke-dashoffset: 0; }
+.ink.light { color: #f1d28a; }
+.ink.rose { color: var(--rose); }
+.ink.teal { color: var(--pine-2); }
+h1 em, h2 em { position: relative; display: inline-block; }
+.scribble { left: -3%; width: 106%; height: .3em; bottom: -.1em; color: var(--rose); filter: none; }
+.scribble path { stroke-width: 3; }
+.hand {
+  position: absolute; z-index: 3; font: 700 1.6rem/1.05 'Caveat', cursive; color: var(--cocoa); white-space: nowrap;
+  transform: rotate(var(--r, -6deg)); clip-path: inset(0 100% 0 0); transition: clip-path 1.3s steps(18) .5s; pointer-events: none;
+}
+.hand.drawn { clip-path: inset(0 0 0 0); }
+.hand.inline { position: static; display: inline-block; margin-left: 12px; font-size: 1.35rem; color: var(--rose); }
+.hand.light { color: #f1d28a; }
+/* wobbly double-line ink frames */
+.card::before, .sketch::after {
+  content: ''; position: absolute; inset: -2px; pointer-events: none; border: 1.7px solid var(--cocoa);
+  border-radius: 30px 25px 32px 24px; filter: url(#rough); opacity: .75;
+}
+.card::after, .sketch::before {
+  content: ''; position: absolute; inset: 3px -3px -2px 2px; pointer-events: none; border: 1px solid var(--cocoa);
+  border-radius: 25px 32px 24px 30px; filter: url(#rough-lg); opacity: .35; transform: rotate(.5deg);
+}
+.sketch { position: relative; }
+.tile { box-shadow: inset 0 0 0 1.5px rgb(58 37 32 / .5); }
+/* hatched ink shadow under the floating cake */
+.stage::after {
+  content: ''; position: absolute; left: 20%; right: 14%; bottom: 7%; height: 11%; border-radius: 50%;
+  background: repeating-linear-gradient(-38deg, rgb(58 37 32 / .45) 0 1.3px, transparent 1.3px 7px);
+  -webkit-mask: radial-gradient(closest-side, #000 55%, transparent); mask: radial-gradient(closest-side, #000 55%, transparent);
+  filter: url(#rough-lg); pointer-events: none; animation: shadowpulse 5.7s ease-in-out infinite;
+}
+@keyframes shadowpulse { 50% { transform: scale(.92); opacity: .75; } }
+.hero > div:first-child, .head, .menu-hero, .order-hero, .visit > div, .slip, .side { position: relative; }
+.cat-title .ink { position: static; width: 38px; align-self: center; }
+
 @media (max-width: 900px) {
+  .hand { font-size: 1.25rem; }
+  .ink.hide-m, .hand.hide-m { display: none; }
   .nav ul { display: none; }
   .hero, .custom, .order { grid-template-columns: 1fr; }
   .hero { min-height: 0; padding-top: 10px; }
@@ -316,7 +366,7 @@ textarea { resize: vertical; min-height: 70px; }
   .tag { font-size: .75rem; padding: 8px 10px; }
   .tag b { font-size: .9rem; }
   .tag.t1 { top: 8%; }
-  .receipt { position: static; }
+  .side { position: static; }
   .row.three { grid-template-columns: 1fr 1fr; }
   .row.three label:first-child { grid-column: 1 / -1; }
 }

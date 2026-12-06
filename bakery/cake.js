@@ -296,6 +296,31 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowM
 ground.rotation.x = -Math.PI / 2; ground.position.y = -1.1; ground.receiveShadow = true;
 scene.add(ground);
 
+// Ink outlines (inverted hull): every solid gets a back-face shell pushed out along its normals, drawn in ink.
+function inkMat(w) {
+  const m = new THREE.MeshBasicMaterial({ color: 0x3a2520, side: THREE.BackSide });
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${w.toFixed(4)};`); };
+  return m;
+}
+const inkThick = inkMat(0.022), inkThin = inkMat(0.011);
+const noInk = new Set([ground, flow, band, flame]);
+const solids = [];
+scene.traverse((o) => {
+  if (!o.isMesh || noInk.has(o) || o.geometry === spGeo) return;
+  if (o.material === silk && o !== knot) return; // flat ribbon strips have no volume to outline
+  solids.push(o);
+});
+solids.forEach((o) => {
+  if (o.isInstancedMesh) {
+    const h = new THREE.InstancedMesh(o.geometry, inkThin, o.count);
+    h.instanceMatrix = o.instanceMatrix;
+    o.add(h);
+  } else {
+    const small = o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere);
+    o.add(new THREE.Mesh(o.geometry, small.radius < 0.25 ? inkThin : inkThick));
+  }
+});
+
 cake.position.y = -0.2;
 cake.rotation.x = 0.06;
 

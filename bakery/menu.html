@@ -7,7 +7,7 @@
 <meta name="description" content="Cakes, pastries, cupcakes, cookies and breads with prices. Eggless options on everything we can.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,14 +41,15 @@
 
 <script type="module">
   import { menu, cats, card, revealAll, roller, shell, wireCards, toast } from './site.js';
-  import { svg } from './icons.js';
+  import { ink, note, drawOnView } from './ink.js';
   shell();
   roller(document.getElementById('roller'));
 
-  document.getElementById('floaters').innerHTML = [
-    ['donut', 'left:2%;top:40px'], ['croissant', 'right:4%;top:20px;animation-delay:-2s'],
-    ['macaron', 'left:12%;top:220px;width:60px;animation-delay:-4s'], ['cupcake', 'right:13%;top:230px;width:64px;animation-delay:-1s'],
-  ].map(([n, s]) => svg(n).replace('<svg', `<svg style="${s}"`)).join('');
+  document.getElementById('floaters').innerHTML = ink('whisk', 'hide-m', 'left:3%;top:30px;width:84px;transform:rotate(-22deg)')
+    + ink('cherries', 'rose hide-m', 'left:13%;top:210px;width:72px')
+    + ink('wheat', 'teal hide-m', 'right:4%;top:20px;width:90px;transform:rotate(10deg)')
+    + ink('cup', 'hide-m', 'right:13%;top:210px;width:74px')
+    + note('everything baked<br>this morning', 'left:12%;top:-6px;--r:-6deg', 'hide-m');
 
   const tabs = document.getElementById('tabs'), list = document.getElementById('list');
   tabs.innerHTML = [['all', 'All'], ...Object.entries(cats).map(([k, v]) => [k, v.name])]
@@ -56,9 +57,10 @@
 
   function render(cat) {
     list.innerHTML = Object.entries(cats).filter(([k]) => cat === 'all' || k === cat).map(([k, v]) => `
-      <h2 class="cat-title">${v.name} <small>${v.note}</small></h2>
+      <h2 class="cat-title">${v.name} ${ink('sparkle', 'rose')}<small>${v.note}</small></h2>
       <div class="grid">${menu.filter((m) => m.cat === k).map(card).join('')}</div>`).join('');
     revealAll(list);
+    drawOnView();
   }
   tabs.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;

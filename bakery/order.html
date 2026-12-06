@@ -7,7 +7,7 @@
 <meta name="description" content="Fill your box, pick a time and send your order to Gulabi Bakehouse on WhatsApp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -73,7 +73,7 @@
       </fieldset>
 
       <fieldset>
-        <legend>Little details</legend>
+        <legend>Little details <span class="hand inline">candles are on us!</span></legend>
         <div class="row">
           <label>Message on the cake<input name="message" maxlength="40" placeholder="Happy birthday, Meera!"></label>
           <label>Anything else<input name="notes" maxlength="200" placeholder="Less sweet, no nuts…"></label>
@@ -82,6 +82,7 @@
       </fieldset>
     </form>
 
+    <div class="side">
     <aside class="receipt paper torn" aria-live="polite">
       <div class="stamp">FRESH<br>BAKED<br>TODAY</div>
       <h3>Gulabi Bakehouse</h3>
@@ -96,6 +97,8 @@
       <p class="err" id="err" role="alert"></p>
       <p class="meta" style="margin-top:8px">Free delivery from ₹1,500 · within 8 km</p>
     </aside>
+    <span id="side-ink"></span>
+    </div>
   </div>
 </main>
 
@@ -104,7 +107,13 @@
 <script type="module">
   import { menu, cats, cart, find, inr, lineLabel, totals, shell } from './site.js';
   import { bow } from './icons.js';
+  import { ink, note, drawOnView } from './ink.js';
   shell();
+  document.getElementById('side-ink').outerHTML = note('we confirm on WhatsApp<br>within 10 minutes ♡', '--r:-3deg')
+    + ink('arrowDown', '', 'right:40px;bottom:-6px;width:56px;transform:rotate(200deg)');
+  document.querySelector('.order-hero').insertAdjacentHTML('beforeend', note('takes 2 minutes, promise', 'left:min(46vw,640px);top:150px;--r:-5deg', 'hide-m')
+    + ink('sparkle', 'rose hide-m', 'left:min(42vw,590px);top:96px;width:40px'));
+  document.querySelector('.slip').insertAdjacentHTML('beforeend', ink('cherries', 'rose', 'right:26px;bottom:18px;width:66px') + ink('sprig', 'teal hide-m', 'left:-50px;bottom:30%;width:80px;transform:rotate(-30deg)'));
   document.getElementById('bow-slot').outerHTML = bow;
 
   const WHATSAPP = '919800000000'; // bakery's WhatsApp number
@@ -181,6 +190,7 @@
   });
 
   draw();
+  drawOnView();
 </script>
 </body>
 </html>

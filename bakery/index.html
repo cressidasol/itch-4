@@ -7,7 +7,7 @@
 <meta name="description" content="Soft cakes, flaky croissants and eggless bakes, baked every morning in Koregaon Park, Pune.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -75,9 +75,9 @@
   <section class="wrap" id="visit">
     <div class="head"><h2>Come say <em>hi</em></h2></div>
     <div class="visit">
-      <div style="background:var(--mint)"><h3>Find us</h3><p>Lane 6, Koregaon Park<br>Pune, Maharashtra 411001<br><a href="https://maps.google.com" target="_blank" rel="noopener"><u>Open in Maps</u></a></p></div>
-      <div style="background:var(--butter)"><h3>Hours</h3><ul><li>Mon – Fri <span>8 am – 10 pm</span></li><li>Sat – Sun <span>8 am – 11 pm</span></li><li>Holidays <span>Open</span></li></ul></div>
-      <div style="background:var(--lilac)"><h3>Say hello</h3><p>+91 98000 00000<br>hello@gulabibakehouse.in<br>@gulabibakehouse</p></div>
+      <div class="sketch" style="background:var(--sea)"><h3>Find us</h3><p>Lane 6, Koregaon Park<br>Pune, Maharashtra 411001<br><a href="https://maps.google.com" target="_blank" rel="noopener"><u>Open in Maps</u></a></p></div>
+      <div class="sketch" style="background:var(--butter)"><h3>Hours</h3><ul><li>Mon – Fri <span>8 am – 10 pm</span></li><li>Sat – Sun <span>8 am – 11 pm</span></li><li>Holidays <span>Open</span></li></ul></div>
+      <div class="sketch" style="background:var(--blush)"><h3>Say hello</h3><p>+91 98000 00000<br>hello@gulabibakehouse.in<br>@gulabibakehouse</p></div>
     </div>
   </section>
 </main>
@@ -87,13 +87,30 @@
 <script type="module">
   import { menu, card, revealAll, roller, shell, wireCards, toast } from './site.js';
   import { bow } from './icons.js';
+  import { ink, note, drawOnView } from './ink.js';
   shell();
+  const put = (sel, html) => document.querySelector(sel).insertAdjacentHTML('beforeend', html);
+  put('.stage', note('baked at 6 am,<br>every single day', 'right:0;top:0;--r:5deg', 'hide-m')
+    + ink('arrow', 'hide-m', 'right:15%;top:9%;width:110px;transform:scaleX(-1) rotate(4deg)')
+    + ink('sparkle', 'rose', 'left:16%;top:7%;width:46px')
+    + ink('stars', '', 'left:6%;bottom:26%;width:74px')
+    + ink('whisk', 'hide-m', 'right:-1%;top:40%;width:72px;transform:rotate(24deg)'));
+  put('.hero > div:first-child', ink('wheat', 'teal hide-m', 'right:2%;bottom:-14px;width:90px;transform:rotate(12deg)')
+    + ink('heart', 'rose hide-m', 'left:248px;top:18px;width:36px;transform:rotate(12deg)'));
+  document.querySelector('#best').previousElementSibling.insertAdjacentHTML('beforeend',
+    note('these sell out<br>by 2 pm!', 'left:44%;top:-18px;--r:-5deg', 'hide-m') + ink('arrowDown', 'hide-m', 'left:40%;top:30px;width:58px'));
+  put('.custom', ink('pin', 'light', 'left:37%;bottom:5%;width:110px;transform:rotate(-12deg)') + ink('sparkle', 'light', 'left:45%;top:9%;width:34px'));
+  const v = document.querySelectorAll('.visit > div');
+  v[0].insertAdjacentHTML('beforeend', ink('sprig', 'teal', 'right:16px;top:14px;width:70px'));
+  v[1].insertAdjacentHTML('beforeend', ink('cup', '', 'right:16px;top:12px;width:62px'));
+  v[2].insertAdjacentHTML('beforeend', ink('heart', 'rose', 'right:18px;top:16px;width:50px'));
   document.getElementById('bow-slot').outerHTML = bow;
   roller(document.getElementById('roller'));
   const best = document.getElementById('best');
   best.innerHTML = menu.filter((m) => m.tags.includes('Bestseller')).slice(0, 4).map(card).join('');
   wireCards(best, (name, n) => { document.getElementById('box-count').textContent = n; toast(`${name} added <a href="order.html">View box (${n}) →</a>`); });
   revealAll();
+  drawOnView();
 </script>
 <script type="module" src="cake.js"></script>
 </body>

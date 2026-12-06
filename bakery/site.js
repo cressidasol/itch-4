@@ -1,4 +1,5 @@
 import { svg } from './icons.js';
+import { defs, scribbles } from './ink.js';
 
 // Prices in INR, incl. GST. Cakes list 500 g / 1 kg.
 export const cats = {
@@ -156,6 +157,8 @@ export const logo = svg('cake', '#f7d4d8', '#e2768c');
 
 export function shell() {
   document.getElementById('logo').innerHTML = logo;
+  defs();
+  scribbles();
   dapple();
   const n = cart.get().reduce((s, x) => s + x.qty, 0);
   const b = document.getElementById('box-count');
