@@ -15,36 +15,39 @@
 <header class="page-head">
   <span class="hand">fresh every morning</span>
   <h1>The menu</h1>
-  <p>Prices are per piece unless it says otherwise. Whole cakes need 48 hours' notice. Add to your basket and pick a collection time at checkout.</p>
+  <p>Prices are per piece unless it says otherwise. Whole cakes need 48 hours' notice. Add to your basket and pick a collection time at checkout. Pay when you collect.</p>
   <div class="floaters" id="floaters" aria-hidden="true">
-    <div class="floater drop" style="--w:110px;left:6%;top:24%;--depth:-20;--r:-10deg;--delay:.2s"><img src="bakery-img/redvelvet.webp" alt=""></div>
-    <div class="floater drop" style="--w:120px;right:7%;top:18%;--depth:24;--r:12deg;--delay:.5s;--dur:11s"><img src="bakery-img/cookie.webp" alt=""></div>
+    <div class="floater drop" style="--w:110px;left:6%;top:24%;--depth:-20;--r:-10deg;--delay:.2s"><img src="img/redvelvet.webp" alt=""></div>
+    <div class="floater drop" style="--w:120px;right:7%;top:18%;--depth:24;--r:12deg;--delay:.5s;--dur:11s"><img src="img/cookie.webp" alt=""></div>
   </div>
 </header>
 <section class="halftone scallop-top" style="padding-top:50px">
   <div class="wrap">
     <div class="tabs" role="group" aria-label="Jump to category" id="tabs"></div>
     <div id="menu"></div>
-    <p style="text-align:center"><a class="btn" href="bakery-order.html">Go to basket</a></p>
+    <p style="text-align:center"><a class="btn" href="order.html">Go to basket</a></p>
   </div>
 </section>
 </main>
 <script src="bakery.js"></script>
 <script>
 const menu = document.getElementById('menu'), tabs = document.getElementById('tabs');
-tabs.innerHTML = CATS.map((c, n) => `<button type="button" data-cat="${c.id}" aria-pressed="${n === 0}">${c.name}</button>`).join('');
-menu.innerHTML = CATS.map((c) => `<div class="cat" id="${c.id}"><h2 class="cat-title">${c.name}</h2>
-  <div class="grid">${ITEMS.filter((i) => i.cat === c.id).map(cardHTML).join('')}</div></div>`).join('');
-bindCards(menu);
+menuReady.then(() => {
+  const cats = CATS.filter((c) => ITEMS.some((i) => i.cat === c.id));
+  tabs.innerHTML = cats.map((c, n) => `<button type="button" data-cat="${c.id}" aria-pressed="${n === 0}">${esc(c.name)}</button>`).join('');
+  menu.innerHTML = cats.map((c) => `<div class="cat" id="${c.id}"><h2 class="cat-title">${esc(c.name)}</h2>
+    <div class="grid">${ITEMS.filter((i) => i.cat === c.id).map(cardHTML).join('')}</div></div>`).join('');
+  bindCards(menu);
+  // highlight the tab for the category in view
+  const catIO = new IntersectionObserver((es) => es.forEach((en) => {
+    if (en.isIntersecting) tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === en.target.id));
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('.cat').forEach((c) => catIO.observe(c));
+});
 tabs.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   document.getElementById(b.dataset.cat).scrollIntoView({ behavior: 'smooth' });
 });
-// highlight the tab for the category in view
-const catIO = new IntersectionObserver((es) => es.forEach((en) => {
-  if (en.isIntersecting) tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === en.target.id));
-}), { rootMargin: '-40% 0px -55% 0px' });
-document.querySelectorAll('.cat').forEach((c) => catIO.observe(c));
 floaters(document.getElementById('floaters'));
 </script>
 </body>

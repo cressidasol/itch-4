@@ -15,7 +15,7 @@
 <header class="page-head">
   <span class="hand">for someone sweet</span>
   <h1>Gift tokens</h1>
-  <p>Choose an amount, pick a design and write a little note. They can spend it on anything, online or in the shop, and it never expires.</p>
+  <p>Choose an amount, pick a design and write a little note. Pay at the counter (or we'll WhatsApp you) and we send the code. Spend it online or in the shop.</p>
 </header>
 <section class="halftone scallop-top" style="padding-top:60px">
   <div class="wrap tokens">
@@ -27,7 +27,7 @@
         </div>
         <div class="face back">
           <div class="note" id="pv-note">Happy birthday! Treat yourself to something with sprinkles.</div>
-          <div><div class="code" id="pv-code">CG-····-····</div>
+          <div><div class="code" id="pv-code">Code sent on WhatsApp</div>
           <p style="font-size:.78rem;margin-top:8px;color:var(--cocoa)" id="pv-from">From: you &middot; Spend at crumbandglow, 12 Mill Lane</p></div>
         </div>
         <div class="shine" aria-hidden="true"></div>
@@ -44,30 +44,29 @@
         <label><input type="radio" name="amt" value="50"><span>£50</span></label>
         <label><input type="radio" name="amt" value="custom"><span>Other</span></label>
       </div>
-      <div id="custom-wrap" hidden><label for="custom">Custom amount (£5–£200)</label><input id="custom" type="number" min="5" max="200" step="1" value="30"></div>
+      <div id="custom-wrap" hidden><label for="custom">Custom amount (£5–£200)</label><input id="custom" type="number" min="5" max="200" step="1" value="30" inputmode="numeric"></div>
       <label id="des-l">Design</label>
       <div class="designs" role="radiogroup" aria-labelledby="des-l">
-        <label><input type="radio" name="design" value="1621303837174-89787a7d4729" checked><img class="photo" src="https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=240&h=150&q=70&auto=format&fit=crop" alt="Pink party cake"></label>
-        <label><input type="radio" name="design" value="1426869884541-df7117556757"><img class="photo" src="https://images.unsplash.com/photo-1426869884541-df7117556757?w=240&h=150&q=70&auto=format&fit=crop" alt="Cupcakes with cream"></label>
-        <label><input type="radio" name="design" value="1530610476181-d83430b64dcd"><img class="photo" src="https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=240&h=150&q=70&auto=format&fit=crop" alt="Croissants in the shop"></label>
+        <label><input type="radio" name="design" value="party" data-photo="https://images.unsplash.com/photo-1621303837174-89787a7d4729" checked><img class="photo" src="https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=240&h=150&q=70&auto=format&fit=crop" alt="Pink party cake"></label>
+        <label><input type="radio" name="design" value="cupcakes" data-photo="https://images.unsplash.com/photo-1426869884541-df7117556757"><img class="photo" src="https://images.unsplash.com/photo-1426869884541-df7117556757?w=240&h=150&q=70&auto=format&fit=crop" alt="Cupcakes with cream"></label>
+        <label><input type="radio" name="design" value="croissants" data-photo="https://images.unsplash.com/photo-1530610476181-d83430b64dcd"><img class="photo" src="https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=240&h=150&q=70&auto=format&fit=crop" alt="Croissants in the shop"></label>
       </div>
       <div class="two">
         <div><label for="to">Their name</label><input id="to" required maxlength="30" placeholder="Rosie"></div>
         <div><label for="from">Your name</label><input id="from" required maxlength="30" placeholder="Sam"></div>
       </div>
-      <label for="toemail">Their email</label><input id="toemail" type="email" required placeholder="rosie@example.com">
+      <label for="phone">Your WhatsApp number</label><input id="phone" type="tel" required autocomplete="tel" placeholder="07700 900123">
       <label for="note">Your note</label><textarea id="note" rows="3" maxlength="140">Happy birthday! Treat yourself to something with sprinkles.</textarea>
-      <button class="btn" type="submit" style="width:100%;justify-content:center;margin-top:22px" id="buy-btn">Send £25 token</button>
+      <button class="btn" type="submit" style="width:100%;justify-content:center;margin-top:22px" id="buy-btn">Request £25 token</button>
       <p class="msg" id="buy-msg" role="status"></p>
-      <div id="mine-wrap" hidden style="margin-top:26px"><h3 style="color:var(--red);font-size:1.2rem;margin-bottom:6px">Tokens bought on this device</h3><ul class="mytokens" id="mine"></ul></div>
-    </form>
+          </form>
   </div>
 
   <div class="wrap" style="margin-top:90px">
     <div class="sec-head"><div><span class="kicker">How it works</span><h2>Three steps to a happy inbox.</h2></div></div>
     <div class="how">
       <div class="reveal"><b>01</b><h3>Pick &amp; personalise</h3><p>Any amount from £5, one of our photo designs and a note in your words.</p></div>
-      <div class="reveal"><b>02</b><h3>We send it</h3><p>They get an email with the token and a code like CG-AB12-CD34.</p></div>
+      <div class="reveal"><b>02</b><h3>Pay &amp; get the code</h3><p>Pay at the counter or when we message you. We then WhatsApp you a code like CG-AB12-CD34 to pass on.</p></div>
       <div class="reveal"><b>03</b><h3>They treat themselves</h3><p>Enter the code at checkout or show it at the counter. Leftover balance stays on the token.</p></div>
     </div>
   </div>
@@ -85,9 +84,9 @@ function preview() {
   $('pv-to').textContent = $('to').value.trim() ? 'For ' + $('to').value.trim() : 'For someone lovely';
   $('pv-note').textContent = $('note').value || ' ';
   $('pv-from').textContent = `From: ${$('from').value.trim() || 'you'} · Spend online or at 12 Mill Lane`;
-  $('front').style.backgroundImage = `url(${pic(f.design.value, 960, 600)})`;
+  $('front').style.backgroundImage = `url(${pic(f.querySelector('input[name=design]:checked').dataset.photo, 960, 600)})`;
   $('custom-wrap').hidden = f.amt.value !== 'custom';
-  $('buy-btn').textContent = `Send £${a} token`;
+  $('buy-btn').textContent = `Request £${a} token`;
 }
 f.addEventListener('input', preview);
 f.addEventListener('change', preview);
@@ -106,32 +105,22 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(poin
   $('flip').addEventListener('click', () => (card.style.transform = ''));
 }
 
-function code() {
-  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(8));
-  const s = [...r].map((n) => A[n % A.length]).join('');
-  return `CG-${s.slice(0, 4)}-${s.slice(4)}`;
-}
-function mine() {
-  const all = Object.entries(tokenStore.get());
-  $('mine-wrap').hidden = !all.length;
-  $('mine').innerHTML = all.reverse().map(([c, t]) => `<li><span><code>${c}</code> for ${t.to.replace(/[<>&"]/g, '')}</span><span>${money(t.balance)} left</span></li>`).join('');
-}
-f.addEventListener('submit', (e) => {
+f.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const a = amount(), msg = $('buy-msg');
-  if (a < 5 || a > 200) { msg.className = 'msg err'; msg.textContent = 'Amount must be between £5 and £200.'; return; }
-  if (!f.checkValidity()) { msg.className = 'msg err'; msg.textContent = 'Please add both names and their email.'; f.reportValidity(); return; }
-  const c = code(), all = tokenStore.get();
-  all[c] = { amount: a, balance: a, to: $('to').value.trim(), from: $('from').value.trim(), at: Date.now() };
-  tokenStore.set(all);
-  // shortcut: no payment or email is sent; wire to a payment provider + mailer before selling real tokens
-  $('pv-code').textContent = c;
-  card.style.transform = ''; card.classList.add('flipped');
-  msg.className = 'msg ok'; msg.textContent = `Done! Code ${c} is ready. Try it at checkout.`;
-  toast('Gift token created');
-  mine();
+  const a = amount(), msg = $('buy-msg'), btn = $('buy-btn');
+  if (!Number.isInteger(a) || a < 5 || a > 200) { msg.className = 'msg err'; msg.textContent = 'Amount must be a whole number from £5 to £200.'; return; }
+  if (!f.checkValidity()) { msg.className = 'msg err'; msg.textContent = 'Please add both names and your WhatsApp number.'; f.reportValidity(); return; }
+  btn.disabled = true;
+  try {
+    const t = await api('/api/tokens', { amount: a, to: $('to').value, from: $('from').value, phone: $('phone').value, note: $('note').value, design: f.design.value });
+    card.style.transform = ''; card.classList.add('flipped');
+    msg.className = 'msg ok';
+    msg.textContent = `Thank you! Request #${t.ref} for ${money(t.amount)} is in. Pay at the counter, or we'll WhatsApp you. The code comes as soon as it's paid.`;
+    toast('Gift token requested');
+  } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
+  finally { btn.disabled = false; }
 });
-preview(); mine(); reveal();
+preview(); reveal();
 </script>
 </body>
 </html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your order — Crumb &amp; Glow Bakehouse</title>
+<meta name="description" content="Review your basket, choose collection or delivery and a time slot, and redeem gift tokens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bakery.css">
+</head>
+<body>
+<main>
+<header class="page-head">
+  <span class="hand">nearly there</span>
+  <h1>Your order</h1>
+  <p>Order online and collect from the shop. You pay when you collect, by card or cash. We'll confirm on WhatsApp.</p>
+</header>
+<section class="halftone scallop-top" style="padding-top:50px">
+  <form class="wrap checkout" id="checkout" novalidate>
+    <div>
+      <div class="panel">
+        <h2>Basket</h2>
+        <div id="lines"><p class="empty">Loading…</p></div>
+      </div>
+      <div class="panel">
+        <h2>Collection</h2>
+        <p style="color:var(--cocoa)">From our shop at 12 Mill Lane. Whole cakes need 48 hours' notice.</p>
+        <label for="date">Date</label><input id="date" type="date" required>
+        <label id="slot-l">Time</label>
+        <div class="slots" role="radiogroup" aria-labelledby="slot-l" id="slots"></div>
+      </div>
+      <div class="panel">
+        <h2>Your details</h2>
+        <label for="name">Full name</label><input id="name" required maxlength="60" autocomplete="name">
+        <div class="two"><div><label for="phone">WhatsApp number</label><input id="phone" type="tel" required autocomplete="tel" placeholder="07700 900123"></div>
+        <div><label for="email">Email <span style="font-weight:400;color:var(--cocoa)">(optional)</span></label><input id="email" type="email" maxlength="120" autocomplete="email"></div></div>
+        <label for="notes">Notes <span style="font-weight:400;color:var(--cocoa)">(message on the cake, allergies)</span></label>
+        <textarea id="notes" rows="3" maxlength="300"></textarea>
+      </div>
+    </div>
+    <aside class="panel summary" style="position:sticky;top:110px" aria-live="polite">
+      <h2>Summary</h2>
+      <div class="row"><span>Subtotal</span><span id="s-sub">£0.00</span></div>
+      <div class="row" id="s-tok-row" hidden><span>Gift token <code id="s-tok-code"></code></span><span id="s-tok">−£0.00</span></div>
+      <div class="row total"><span>To pay at collection</span><span id="s-total">£0.00</span></div>
+      <label for="code">Gift token code</label>
+      <div class="redeem"><input id="code" placeholder="CG-XXXX-XXXX" autocomplete="off" maxlength="14"><button type="button" class="btn small light" id="apply">Apply</button></div>
+      <p class="msg" id="code-msg"></p>
+      <button class="btn" type="submit" id="place" style="width:100%;justify-content:center;margin-top:20px">Place order</button>
+      <p class="msg err" id="form-msg"></p>
+      <p style="font-size:.8rem;color:var(--cocoa);margin-top:12px">We'll send a WhatsApp message as soon as the shop confirms your order.</p>
+    </aside>
+  </form>
+  <div class="wrap" id="done" hidden></div>
+</section>
+</main>
+<script src="bakery.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const form = $('checkout');
+let token = null; // { code, balance } once applied
+
+const pad = (n) => String(n).padStart(2, '0'), ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const now = new Date(), max = new Date(); max.setDate(max.getDate() + 60);
+$('date').min = ymd(now); $('date').max = ymd(max);
+
+function totals() {
+  const sub = basket.subtotal(), tok = token ? Math.min(token.balance, sub) : 0;
+  return { sub, tok, total: sub - tok };
+}
+function render() {
+  const b = basket.get(), ids = Object.keys(b);
+  $('lines').innerHTML = ids.length ? ids.map((id) => {
+    const i = byId[id];
+    return `<div class="line" data-id="${i.id}"><img class="photo" src="${esc(pic(i.photo, 140, 140))}" alt="" width="64" height="64">
+      <div><b>${esc(i.name)}</b><small>${money(i.price)} each</small></div>
+      <span class="qty"><button type="button" data-d="-1" aria-label="Remove one ${esc(i.name)}">&minus;</button><output>${b[id]}</output><button type="button" data-d="1" aria-label="Add one ${esc(i.name)}">+</button></span>
+      <b>${money(i.price * b[id])}</b></div>`;
+  }).join('') : `<div class="empty"><p class="hand">your basket is empty!</p><p style="margin:10px 0 18px">Have a look at what's fresh today.</p><a class="btn small" href="menu.html">Browse the menu</a></div>`;
+  const t = totals();
+  $('s-sub').textContent = money(t.sub);
+  $('s-tok-row').hidden = !token;
+  $('s-tok-code').textContent = token?.code || '';
+  $('s-tok').textContent = '−' + money(t.tok);
+  $('s-total').textContent = money(t.total);
+}
+$('lines').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-d]'); if (!btn) return;
+  basket.add(btn.closest('.line').dataset.id, +btn.dataset.d); render();
+});
+$('apply').addEventListener('click', async () => {
+  const code = $('code').value.trim().toUpperCase(), msg = $('code-msg');
+  if (!code) return;
+  try {
+    const { balance } = await api('/api/tokens/check', { code });
+    token = { code, balance }; msg.className = 'msg ok'; msg.textContent = `${money(balance)} available on this token.`;
+  } catch (e) { token = null; msg.className = 'msg err'; msg.textContent = e.message; }
+  render();
+});
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fm = $('form-msg');
+  if (!basket.count()) { fm.textContent = 'Your basket is empty.'; return; }
+  if (!form.checkValidity()) { fm.textContent = 'Please fill in the highlighted fields.'; form.reportValidity(); return; }
+  if (CLOSED.includes(new Date($('date').value + 'T12:00').getDay())) { fm.textContent = "We're closed that day. Please pick another."; $('date').focus(); return; }
+  fm.textContent = ''; $('place').disabled = true; $('place').textContent = 'Placing order…';
+  try {
+    const o = await api('/api/orders', {
+      items: Object.entries(basket.get()).map(([id, qty]) => ({ id: +id, qty })),
+      name: $('name').value, phone: $('phone').value, email: $('email').value, notes: $('notes').value,
+      date: $('date').value, slot: form.slot.value, token: token?.code,
+    });
+    const when = `${new Date(o.date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, ${o.slot}`;
+    form.hidden = true; $('done').hidden = false;
+    $('done').innerHTML = `<div class="panel receipt" style="max-width:620px;margin:0 auto">
+      <span class="hand">thank you, ${esc($('name').value.trim().split(' ')[0])}!</span>
+      <h2>Order ${esc(o.no)} received</h2>
+      <p style="margin:14px 0 6px">Collection: <b>${esc(when)}</b> at 12 Mill Lane.</p>
+      <p>To pay at collection: <b>${money(o.total)}</b>${o.token ? ` (after ${money(o.token)} gift token)` : ''}</p>
+      <p style="margin-top:14px;color:var(--cocoa)">We'll message you on WhatsApp as soon as the shop confirms it.</p>
+      <p style="margin-top:24px"><a class="btn" href="menu.html">Back to the menu</a></p></div>`;
+    basket.set({}); token = null; window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    fm.textContent = err.message;
+    await (async () => { const d = await api('/api/menu'); ITEMS = d.items; byId = Object.fromEntries(ITEMS.map((i) => [i.id, i])); render(); renderCount(); })().catch(() => {}); // refresh stock
+  } finally { $('place').disabled = false; $('place').textContent = 'Place order'; }
+});
+document.addEventListener('basket', render);
+menuReady.then(() => {
+  $('slots').innerHTML = SLOTS.map((s, n) => `<label><input type="radio" name="slot" value="${esc(s)}"${n ? '' : ' checked'}>${esc(s)}</label>`).join('');
+  render();
+});
+</script>
+</body>
+</html>

@@ -19,8 +19,8 @@
       <h1>Baked the old-fashioned way, <i>iced like a party.</i></h1>
       <p class="lead">Fluffy cupcakes, celebration cakes and proper butter croissants, made by hand in the back of our little shop since 2014.</p>
       <div class="ctas">
-        <a class="btn" href="bakery-menu.html">Browse the menu</a>
-        <a class="btn light" href="bakery-order.html">Order for pick-up</a>
+        <a class="btn" href="menu.html">Browse the menu</a>
+        <a class="btn light" href="order.html">Order for collection</a>
       </div>
       <div class="meta">
         <div><b>7am</b>out of the oven</div>
@@ -35,10 +35,10 @@
     </div>
   </div>
   <div class="floaters" id="floaters" aria-hidden="true">
-    <div class="floater drop" style="--w:120px;left:46%;top:6%;--depth:-26;--r:-12deg;--delay:.2s;--dur:9s"><img src="bakery-img/cookie.webp" alt=""></div>
-    <div class="floater drop" style="--w:150px;right:1.5%;top:56%;--depth:34;--r:8deg;--delay:.5s;--dur:11s"><img src="bakery-img/cupcake.webp" alt=""></div>
-    <div class="floater drop" style="--w:120px;left:43%;bottom:4%;--depth:18;--r:-6deg;--delay:.8s;--dur:10s"><img src="bakery-img/redvelvet.webp" alt=""></div>
-    <div class="floater drop" style="--w:130px;right:30%;top:-1%;--depth:-14;--r:10deg;--delay:1.1s;--dur:12s"><img src="bakery-img/croissant.webp" alt=""></div>
+    <div class="floater drop" style="--w:120px;left:46%;top:6%;--depth:-26;--r:-12deg;--delay:.2s;--dur:9s"><img src="img/cookie.webp" alt=""></div>
+    <div class="floater drop" style="--w:150px;right:1.5%;top:56%;--depth:34;--r:8deg;--delay:.5s;--dur:11s"><img src="img/cupcake.webp" alt=""></div>
+    <div class="floater drop" style="--w:120px;left:43%;bottom:4%;--depth:18;--r:-6deg;--delay:.8s;--dur:10s"><img src="img/redvelvet.webp" alt=""></div>
+    <div class="floater drop" style="--w:130px;right:30%;top:-1%;--depth:-14;--r:10deg;--delay:1.1s;--dur:12s"><img src="img/croissant.webp" alt=""></div>
   </div>
 </header>
 
@@ -49,7 +49,7 @@
       <p>Everything is baked that morning. If it's on the shelf, it's fresh. If it isn't, come back tomorrow.</p>
     </div>
     <div class="grid" id="favs"></div>
-    <p style="text-align:center;margin-top:44px"><a class="btn" href="bakery-menu.html">See the full menu</a></p>
+    <p style="text-align:center;margin-top:44px"><a class="btn" href="menu.html">See the full menu</a></p>
   </div>
 </section>
 
@@ -65,7 +65,7 @@
         <li>Personal message piped for free</li>
         <li>Gluten-free and vegan sponges on request</li>
       </ul>
-      <a class="btn pink" href="bakery-order.html">Start a cake order</a>
+      <a class="btn pink" href="order.html">Start a cake order</a>
     </div>
   </div>
 </section>
@@ -90,7 +90,7 @@
       <span class="kicker">Gift tokens</span>
       <h2>Give someone a box of happy.</h2>
       <p>Pick an amount, write a little note and we'll send a gift token they can spend online or in the shop. Never expires.</p>
-      <p style="margin-top:26px"><a class="btn" href="bakery-tokens.html">Send a gift token</a></p>
+      <p style="margin-top:26px"><a class="btn" href="tokens.html">Send a gift token</a></p>
     </div>
     <div class="reveal">
       <span class="kicker">Visit the shop</span>
@@ -107,8 +107,13 @@
 <script src="bakery.js"></script>
 <script>
 const favs = document.getElementById('favs');
-favs.innerHTML = ['redvelvet', 'cherrypink', 'croissant', 'funfetti'].map((id) => cardHTML(byId[id])).join('');
-bindCards(favs);
+menuReady.then(() => {
+  // tagged items first, then one per category, in-stock only
+  const live = ITEMS.filter((i) => i.in_stock);
+  const pick = [...live.filter((i) => i.tag), ...live].filter((i, n, a) => a.indexOf(i) === n).slice(0, 4);
+  favs.innerHTML = pick.map(cardHTML).join('');
+  bindCards(favs);
+});
 reveal();
 floaters(document.getElementById('floaters'));
 </script>

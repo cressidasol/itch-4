@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin — Crumb &amp; Glow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bakery.css">
+<style>
+  body::after{opacity:.08}
+  .bar{background:var(--red);color:var(--cream);position:sticky;top:0;z-index:20}
+  .bar .wrap{display:flex;align-items:center;gap:24px;padding:12px 0;flex-wrap:wrap}
+  .bar .logo b{color:var(--cream);font-size:1.4rem}.bar .logo small{color:var(--apricot-soft)}
+  .bar nav{display:flex;gap:6px;flex:1}
+  .bar nav button{background:none;border:0;color:var(--apricot-soft);font:600 .95rem var(--sans);padding:8px 14px;border-radius:999px;cursor:pointer}
+  .bar nav button[aria-selected=true]{background:var(--cream);color:var(--red)}
+  .bar nav button span{background:var(--pink);color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:.78rem}
+  .bar .out{background:none;border:1px solid var(--apricot-soft);color:var(--cream);padding:7px 14px;border-radius:999px;cursor:pointer;font:600 .85rem var(--sans)}
+  main{padding:34px 0 80px}
+  .login{max-width:400px;margin:12vh auto;text-align:center}
+  .login .panel{text-align:left}
+  h1.t{font-size:2rem;color:var(--red);margin-bottom:6px}
+  .sub{color:var(--cocoa);margin-bottom:22px}
+  .filters{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+  .filters button{border:1.5px solid var(--red);background:var(--card);color:var(--red);font:600 .88rem var(--sans);padding:7px 16px;border-radius:999px;cursor:pointer}
+  .filters button[aria-pressed=true]{background:var(--red);color:var(--cream)}
+  .orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+  .order{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--shadow);border-left:6px solid var(--apricot);display:flex;flex-direction:column;gap:10px}
+  .order.new{border-color:var(--pink);animation:glow 1.6s ease-in-out 3}
+  @keyframes glow{50%{box-shadow:0 0 0 6px rgba(238,111,151,.35)}}
+  .order.confirmed{border-color:var(--butter)}.order.ready{border-color:#6aa86f}.order.collected,.order.rejected{opacity:.6;border-color:#bbb}
+  .order header{display:flex;justify-content:space-between;align-items:center}
+  .order header b{font-family:var(--serif);font-size:1.3rem;color:var(--red)}
+  .pill{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:4px 10px;border-radius:999px;background:var(--pink-soft);color:var(--red)}
+  .pill.new{background:var(--pink);color:#fff}.pill.ready{background:#d8eed8;color:#2f6b34}.pill.rejected{background:#eee;color:#666}
+  .order .who{font-weight:600}.order .who a{color:var(--red)}
+  .order .when{background:var(--pink-soft);border-radius:10px;padding:8px 12px;font-weight:600;color:var(--red)}
+  .order ul{padding-left:18px;margin:0}
+  .order .notes{font-size:.92rem;background:#fff6e0;border-radius:10px;padding:8px 12px}
+  .order .money{display:flex;justify-content:space-between;font-weight:700;border-top:1px dashed rgba(140,29,47,.3);padding-top:8px}
+  .order .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .btn.ok{background:#2f7a3a;box-shadow:0 4px 0 #1f5527}
+  .btn.ghost{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+  .btn.wa{background:#1f9e57;box-shadow:0 4px 0 #157541}
+  .cols{display:grid;grid-template-columns:380px 1fr;gap:30px;align-items:start}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(140,29,47,.12);font-size:.93rem;vertical-align:middle}
+  th{background:var(--paper);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cocoa)}
+  td img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+  td .lnk{background:none;border:0;color:var(--red);font:600 .88rem var(--sans);cursor:pointer;text-decoration:underline;padding:4px}
+  .switch{position:relative;display:inline-block;width:46px;height:26px;margin:0}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+  .switch span{position:absolute;inset:0;background:#cfc3b8;border-radius:999px;transition:.2s}
+  .switch span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+  .switch input:checked+span{background:#2f7a3a}.switch input:checked+span::after{left:23px}
+  .switch input:focus-visible+span{outline:2px solid var(--pink);outline-offset:2px}
+  .check{display:flex;gap:10px;align-items:center;margin-top:16px}
+  .check input{width:auto}
+  .preview{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-top:10px;background:var(--paper)}
+  .empty-s{padding:40px;text-align:center;color:var(--cocoa);background:var(--card);border-radius:18px}
+  .hint{font-size:.82rem;color:var(--cocoa);margin-top:6px}
+  @media (max-width:900px){.cols{grid-template-columns:1fr}.orders{grid-template-columns:1fr}table{font-size:.85rem}}
+</style>
+</head>
+<body>
+<div id="login" class="wrap login" hidden>
+  <a class="logo" href="/" style="align-items:center"><b>Crumb &amp; Glow</b><small>Shop admin</small></a>
+  <form class="panel" id="loginForm" style="margin-top:24px">
+    <h1 class="t">Log in</h1>
+    <label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password" autofocus>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:18px">Log in</button>
+    <p class="msg err" id="loginMsg" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="bar"><div class="wrap">
+    <a class="logo" href="/" target="_blank"><b>Crumb &amp; Glow</b><small>Shop admin</small></a>
+    <nav role="tablist">
+      <button role="tab" data-tab="orders" aria-selected="true">Orders<span id="newCount" hidden>0</span></button>
+      <button role="tab" data-tab="menu" aria-selected="false">Menu</button>
+      <button role="tab" data-tab="tokens" aria-selected="false">Gift tokens<span id="tokCount" hidden>0</span></button>
+    </nav>
+    <button class="out" id="logout">Log out</button>
+  </div></div>
+
+  <main class="wrap">
+    <section id="tab-orders" style="padding:0">
+      <h1 class="t">Orders</h1>
+      <p class="sub">New orders appear here automatically. Tick <b>Confirm</b> and WhatsApp opens with the message ready to send.</p>
+      <div class="filters" id="ofilter">
+        <button type="button" data-f="open" aria-pressed="true">To do</button>
+        <button type="button" data-f="today" aria-pressed="false">Collecting today</button>
+        <button type="button" data-f="all" aria-pressed="false">Last 14 days</button>
+      </div>
+      <div class="orders" id="orders"></div>
+    </section>
+
+    <section id="tab-menu" style="padding:0" hidden>
+      <h1 class="t">Menu</h1>
+      <p class="sub">Add, edit or remove items. Switch off <b>In stock</b> to show “Sold out today” without deleting.</p>
+      <div class="cols">
+        <form class="panel" id="itemForm" novalidate>
+          <h2 id="formTitle">Add an item</h2>
+          <input type="hidden" id="i-id">
+          <label for="i-name">Name</label><input id="i-name" required maxlength="60">
+          <div class="two">
+            <div><label for="i-cat">Category</label><select id="i-cat"></select></div>
+            <div><label for="i-price">Price (£)</label><input id="i-price" type="number" min="0.01" max="1000" step="0.01" required inputmode="decimal"></div>
+          </div>
+          <label for="i-desc">Description</label><textarea id="i-desc" rows="2" maxlength="200"></textarea>
+          <label for="i-tag">Sticker <span style="font-weight:400">(optional, e.g. New, Bestseller)</span></label><input id="i-tag" maxlength="20">
+          <label for="i-file">Photo</label><input id="i-file" type="file" accept="image/jpeg,image/png,image/webp">
+          <p class="hint">Or paste an image link:</p>
+          <input id="i-photo" placeholder="https://…" maxlength="500">
+          <img class="preview" id="i-prev" alt="" hidden>
+          <label class="check"><input type="checkbox" id="i-stock" checked> In stock</label>
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <button class="btn" id="i-save">Add item</button>
+            <button class="btn ghost" type="button" id="i-cancel" hidden>Cancel</button>
+          </div>
+          <p class="msg" id="i-msg" role="status"></p>
+        </form>
+        <div style="overflow-x:auto"><table><thead><tr><th></th><th>Item</th><th>Price</th><th>In stock</th><th></th></tr></thead><tbody id="items"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="tab-tokens" style="padding:0" hidden>
+      <h1 class="t">Gift tokens</h1>
+      <p class="sub">Customers request tokens online. Once they've paid, press <b>Paid, send code</b> to activate it and WhatsApp them the code.</p>
+      <div class="cols">
+        <form class="panel" id="sellForm" novalidate>
+          <h2>Sell one at the counter</h2>
+          <label for="s-amt">Amount (£)</label><input id="s-amt" type="number" min="1" max="500" step="1" required inputmode="numeric">
+          <label for="s-to">For (name)</label><input id="s-to" required maxlength="30">
+          <label for="s-phone">Buyer's WhatsApp <span style="font-weight:400">(optional)</span></label><input id="s-phone" type="tel">
+          <button class="btn" style="margin-top:20px">Create active token</button>
+          <p class="msg" id="s-msg" role="status"></p>
+        </form>
+        <div style="overflow-x:auto"><table><thead><tr><th>Token</th><th>For / from</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="tokens"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const money = (n) => '£' + Number(n).toFixed(2), pence = (p) => money(p / 100);
+const pic = (url, w = 200) => /^https:\/\/images\.unsplash\.com\/[^?]+$/.test(url) ? `${url}?w=${w}&h=${w}&q=70&auto=format&fit=crop` : url;
+const pad = (n) => String(n).padStart(2, '0'), today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const day = (s) => new Date(s + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+
+async function api(path, { method = 'GET', body, raw } = {}) {
+  const r = await fetch(path, { method, headers: raw ? { 'content-type': raw.type } : body ? { 'content-type': 'application/json' } : {}, body: raw || (body && JSON.stringify(body)) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && !path.endsWith('/login')) { showLogin(); throw new Error('Please log in again'); }
+  if (!r.ok) throw new Error(d.error || 'Something went wrong');
+  return d;
+}
+
+// ---------- login ----------
+function showLogin() { $('app').hidden = true; $('login').hidden = false; clearInterval(window.poll); }
+async function showApp() { $('login').hidden = true; $('app').hidden = false; await Promise.all([loadOrders(), loadMenu(), loadTokens()]); window.poll = setInterval(() => { loadOrders(); loadTokens(); }, 15000); }
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { await api('/api/admin/login', { method: 'POST', body: { password: $('pw').value } }); $('pw').value = ''; showApp(); }
+  catch (err) { $('loginMsg').textContent = err.message; }
+});
+$('logout').addEventListener('click', async () => { await api('/api/admin/logout', { method: 'POST' }).catch(() => {}); showLogin(); });
+api('/api/admin/me').then((d) => (d.admin ? showApp() : showLogin())).catch(showLogin);
+
+// tabs
+document.querySelector('.bar nav').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  document.querySelectorAll('.bar nav button').forEach((x) => x.setAttribute('aria-selected', x === b));
+  ['orders', 'menu', 'tokens'].forEach((t) => ($('tab-' + t).hidden = t !== b.dataset.tab));
+});
+
+// WhatsApp: open a tab during the click (so popup blockers allow it), then point it at wa.me or close it if the server sent automatically.
+function waWindow() { return window.open('about:blank', '_blank'); }
+function finishWa(w, r) {
+  if (r.sent) { w?.close(); toast('WhatsApp message sent'); return; }
+  if (!r.wa_link) { w?.close(); return; }
+  if (w) w.location = r.wa_link; else window.location.href = r.wa_link;
+}
+
+// ---------- orders ----------
+let orders = [], seen = null, filter = 'open';
+const waLinks = {}; // last message link per order, for re-sending
+const ACTIONS = {
+  new: [['confirmed', '✓ Confirm & WhatsApp', 'ok'], ['rejected', 'Can’t do it', 'ghost']],
+  confirmed: [['ready', 'Ready for collection', 'wa'], ['rejected', 'Cancel', 'ghost']],
+  ready: [['collected', 'Collected', 'ok']],
+};
+function beep() {
+  try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.15, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .5); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + .5); } catch {}
+}
+async function loadOrders() {
+  try { orders = await api('/api/admin/orders'); } catch { return; }
+  const newOnes = orders.filter((o) => o.status === 'new');
+  if (seen && newOnes.some((o) => !seen.has(o.id))) { beep(); toast('New order!'); }
+  seen = new Set(orders.map((o) => o.id));
+  $('newCount').hidden = !newOnes.length; $('newCount').textContent = newOnes.length;
+  document.title = (newOnes.length ? `(${newOnes.length}) ` : '') + 'Admin — Crumb & Glow';
+  renderOrders();
+}
+function renderOrders() {
+  const t = today();
+  const list = orders.filter((o) => filter === 'all' || (filter === 'today' ? o.date === t && o.status !== 'rejected' : ['new', 'confirmed', 'ready'].includes(o.status)));
+  $('orders').innerHTML = list.length ? list.map((o) => `
+    <article class="order ${o.status}" data-id="${o.id}">
+      <header><b>${esc(o.no)}</b><span class="pill ${o.status}">${o.status}</span></header>
+      <div class="who">${esc(o.name)} · <a href="https://wa.me/${esc(o.phone)}" target="_blank" rel="noopener">+${esc(o.phone)}</a>${o.email ? ` · ${esc(o.email)}` : ''}</div>
+      <div class="when">Collect ${o.date === t ? 'TODAY' : esc(day(o.date))}, ${esc(o.slot)}</div>
+      <ul>${o.items.map((i) => `<li>${i.qty} × ${esc(i.name)} <span style="color:var(--cocoa)">${pence(i.price_p * i.qty)}</span></li>`).join('')}</ul>
+      ${o.notes ? `<div class="notes"><b>Note:</b> ${esc(o.notes)}</div>` : ''}
+      <div class="money"><span>To pay${o.token_p ? ` (token ${esc(o.token_code)} −${pence(o.token_p)})` : ''}</span><span>${pence(o.total_p)}</span></div>
+      <div class="acts">${(ACTIONS[o.status] || []).map(([s, label, cls]) => `<button class="btn small ${cls}" data-s="${s}">${label}</button>`).join('')}
+        ${waLinks[o.id] ? `<a class="btn small ghost" href="${esc(waLinks[o.id])}" target="_blank" rel="noopener">Re-send WhatsApp</a>` : ''}</div>
+      <small style="color:var(--cocoa)">Placed ${esc(new Date(o.created_at.replace(' ', 'T') + 'Z').toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }))}</small>
+    </article>`).join('') : `<div class="empty-s">${filter === 'open' ? 'All caught up. New orders will pop up here.' : 'No orders here.'}</div>`;
+}
+$('ofilter').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f; $('ofilter').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); renderOrders();
+});
+$('orders').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-s]'); if (!b) return;
+  const id = b.closest('.order').dataset.id, s = b.dataset.s;
+  if (s === 'rejected' && !confirm('Cancel this order? The customer will be told on WhatsApp.')) return;
+  const w = s === 'collected' ? null : waWindow();
+  b.disabled = true;
+  try {
+    const r = await api(`/api/admin/orders/${id}/status`, { method: 'POST', body: { status: s } });
+    if (r.wa_link) waLinks[id] = r.wa_link;
+    finishWa(w, r);
+    await loadOrders();
+  } catch (err) { w?.close(); toast(err.message); b.disabled = false; }
+});
+
+// ---------- menu ----------
+let items = [], cats = [];
+async function loadMenu() {
+  const [m, all] = await Promise.all([api('/api/menu'), api('/api/admin/menu')]);
+  cats = m.cats; items = all;
+  if (!$('i-cat').options.length) $('i-cat').innerHTML = cats.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  const name = Object.fromEntries(cats.map((c) => [c.id, c.name]));
+  $('items').innerHTML = items.map((i) => `<tr data-id="${i.id}">
+    <td>${i.photo ? `<img src="${esc(pic(i.photo))}" alt="">` : ''}</td>
+    <td><b>${esc(i.name)}</b><br><small style="color:var(--cocoa)">${esc(name[i.cat] || i.cat)}${i.tag ? ' · ' + esc(i.tag) : ''}</small></td>
+    <td>${money(i.price)}</td>
+    <td><label class="switch"><input type="checkbox" class="stock" ${i.in_stock ? 'checked' : ''} aria-label="${esc(i.name)} in stock"><span></span></label></td>
+    <td style="white-space:nowrap"><button class="lnk edit">Edit</button><button class="lnk del">Delete</button></td></tr>`).join('');
+}
+$('items').addEventListener('change', async (e) => {
+  if (!e.target.classList.contains('stock')) return;
+  const tr = e.target.closest('tr');
+  try { await api(`/api/admin/menu/${tr.dataset.id}`, { method: 'PATCH', body: { in_stock: e.target.checked } }); toast(e.target.checked ? 'Back in stock' : 'Marked sold out'); }
+  catch (err) { e.target.checked = !e.target.checked; toast(err.message); }
+});
+$('items').addEventListener('click', async (e) => {
+  const tr = e.target.closest('tr'); if (!tr) return;
+  const i = items.find((x) => x.id === +tr.dataset.id);
+  if (e.target.classList.contains('del')) {
+    if (!confirm(`Delete “${i.name}” from the menu? Past orders keep their record.`)) return;
+    try { await api(`/api/admin/menu/${i.id}`, { method: 'DELETE' }); toast('Deleted'); loadMenu(); } catch (err) { toast(err.message); }
+  }
+  if (e.target.classList.contains('edit')) {
+    $('i-id').value = i.id; $('i-name').value = i.name; $('i-cat').value = i.cat; $('i-price').value = i.price.toFixed(2);
+    $('i-desc').value = i.desc; $('i-tag').value = i.tag; $('i-photo').value = i.photo; $('i-stock').checked = i.in_stock; $('i-file').value = '';
+    $('formTitle').textContent = 'Edit item'; $('i-save').textContent = 'Save changes'; $('i-cancel').hidden = false; showPrev();
+    $('itemForm').scrollIntoView({ behavior: 'smooth' }); $('i-name').focus();
+  }
+});
+function resetForm() {
+  $('itemForm').reset(); $('i-id').value = ''; $('formTitle').textContent = 'Add an item'; $('i-save').textContent = 'Add item'; $('i-cancel').hidden = true; showPrev();
+}
+function showPrev() { const u = $('i-photo').value.trim(); $('i-prev').hidden = !u; if (u) $('i-prev').src = pic(u, 600); }
+$('i-photo').addEventListener('input', showPrev);
+$('i-cancel').addEventListener('click', resetForm);
+$('i-file').addEventListener('change', async () => {
+  const f = $('i-file').files[0]; if (!f) return;
+  if (f.size > 4 * 1024 * 1024) { $('i-msg').className = 'msg err'; $('i-msg').textContent = 'Photo must be under 4 MB.'; return; }
+  $('i-msg').className = 'msg'; $('i-msg').textContent = 'Uploading photo…';
+  try { const r = await api('/api/admin/upload', { method: 'POST', raw: f }); $('i-photo').value = r.url; showPrev(); $('i-msg').textContent = 'Photo uploaded.'; }
+  catch (err) { $('i-msg').className = 'msg err'; $('i-msg').textContent = err.message; }
+});
+$('itemForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = $('i-id').value, m = $('i-msg');
+  const body = { name: $('i-name').value, cat: $('i-cat').value, price: $('i-price').value, desc: $('i-desc').value, tag: $('i-tag').value, photo: $('i-photo').value.trim(), in_stock: $('i-stock').checked };
+  try {
+    await api(id ? `/api/admin/menu/${id}` : '/api/admin/menu', { method: id ? 'PATCH' : 'POST', body });
+    toast(id ? 'Saved' : 'Added to the menu'); resetForm(); m.textContent = ''; loadMenu();
+  } catch (err) { m.className = 'msg err'; m.textContent = err.message; }
+});
+
+// ---------- gift tokens ----------
+async function loadTokens() {
+  let ts; try { ts = await api('/api/admin/tokens'); } catch { return; }
+  const pending = ts.filter((t) => t.status === 'pending').length;
+  $('tokCount').hidden = !pending; $('tokCount').textContent = pending;
+  $('tokens').innerHTML = ts.length ? ts.map((t) => `<tr data-code="${esc(t.code)}">
+    <td>${t.status === 'pending' ? `<b>Request #${t.ref}</b>` : `<code style="font-weight:700;color:var(--red)">${esc(t.code)}</code>`}<br><small>${esc(t.created_at.slice(0, 10))}</small></td>
+    <td>For <b>${esc(t.to_name)}</b>${t.from_name ? ` from ${esc(t.from_name)}` : ''}${t.phone ? `<br><a href="https://wa.me/${esc(t.phone)}" target="_blank" rel="noopener">+${esc(t.phone)}</a>` : ''}${t.note ? `<br><small>“${esc(t.note)}”</small>` : ''}</td>
+    <td>${pence(t.amount_p)}${t.status === 'active' ? `<br><small>${pence(t.balance_p)} left</small>` : ''}</td>
+    <td><span class="pill ${t.status === 'pending' ? 'new' : t.status === 'active' ? 'ready' : 'rejected'}">${t.status}</span></td>
+    <td style="white-space:nowrap">${t.status === 'pending' ? '<button class="btn small ok act">Paid, send code</button> <button class="lnk cancel">Cancel</button>' : ''}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty-s">No gift tokens yet.</td></tr>';
+}
+$('tokens').addEventListener('click', async (e) => {
+  const tr = e.target.closest('tr'); if (!tr?.dataset.code) return;
+  if (e.target.classList.contains('act')) {
+    const w = waWindow();
+    try { finishWa(w, await api(`/api/admin/tokens/${tr.dataset.code}/activate`, { method: 'POST' })); loadTokens(); } catch (err) { w?.close(); toast(err.message); }
+  }
+  if (e.target.classList.contains('cancel') && confirm('Cancel this gift token request?')) {
+    try { await api(`/api/admin/tokens/${tr.dataset.code}/cancel`, { method: 'POST' }); loadTokens(); } catch (err) { toast(err.message); }
+  }
+});
+$('sellForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const m = $('s-msg'), phone = $('s-phone').value.trim();
+  const w = phone ? waWindow() : null;
+  try {
+    const r = await api('/api/admin/tokens', { method: 'POST', body: { amount: +$('s-amt').value, to: $('s-to').value, phone } });
+    finishWa(w, r);
+    m.className = 'msg ok'; m.textContent = `Token ${r.token.code} for ${pence(r.token.amount_p)} is active. Write the code on the card.`;
+    $('sellForm').reset(); loadTokens();
+  } catch (err) { w?.close(); m.className = 'msg err'; m.textContent = err.message; }
+});
+</script>
+</body>
+</html>

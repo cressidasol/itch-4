@@ -9,6 +9,7 @@
   --shadow:0 1px 0 rgba(94,15,30,.06),0 10px 30px -12px rgba(94,15,30,.35);
 }
 *{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{font-family:var(--sans);color:var(--ink);background:var(--cream);overflow-x:hidden;line-height:1.55}
 img{display:block;max-width:100%}
@@ -107,7 +108,7 @@ section{padding:100px 0;position:relative}
 .card .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .price{font-family:var(--serif);font-weight:700;font-size:1.25rem;color:var(--ink)}
 /* round vintage sticker on the photo */
-.stamp{position:absolute;top:12px;left:12px;background:var(--butter);color:var(--red-deep);font:700 .7rem/1.1 var(--sans);letter-spacing:.06em;text-transform:uppercase;
+.stamp{position:absolute;z-index:2;top:12px;left:12px;background:var(--butter);color:var(--red-deep);font:700 .7rem/1.1 var(--sans);letter-spacing:.06em;text-transform:uppercase;
   padding:8px 10px;border-radius:999px;transform:rotate(-8deg);box-shadow:0 3px 8px rgba(94,15,30,.2)}
 .stamp.pink{background:var(--pink);color:#fff}
 .qty{display:flex;align-items:center;gap:4px;background:var(--pink-soft);border-radius:999px;padding:3px}
@@ -263,3 +264,6 @@ footer .fine{border-top:1px solid rgba(251,217,189,.15);margin-top:50px;padding-
   .stage3d{position:static}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.floater img{opacity:1}.reveal{opacity:1;transform:none}}
+.card.soldout .img img{filter:grayscale(.7) opacity(.75)}
+.stamp.out{background:var(--ink);color:var(--cream)}
+.add.off{background:transparent;color:var(--cocoa);border:1.5px dashed rgba(107,63,42,.4);cursor:default}
