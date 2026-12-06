@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulabi Bakehouse · Cakes & bakes in Pune</title>
+<meta name="description" content="Soft cakes, flaky croissants and eggless bakes, baked every morning in Koregaon Park, Pune.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav">
+  <a class="logo" href="index.html"><span id="logo"></span>Gulabi <em>Bakehouse</em></a>
+  <ul>
+    <li><a href="index.html" aria-current="page">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="#custom">Custom cakes</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <a class="btn" href="https://wa.me/919800000000?text=Hi%20Gulabi%2C%20I%27d%20like%20to%20order" target="_blank" rel="noopener"><span class="hide-sm">Order on </span>WhatsApp</a>
+</nav>
+
+<main>
+  <header class="hero wrap">
+    <div>
+      <span class="eyebrow"><i></i>Fresh batch out at 8 am</span>
+      <h1>Cakes that taste like a <em>good day.</em></h1>
+      <p class="lead">Small-batch cakes, flaky croissants and eggless bakes, made by hand every morning in Koregaon Park, Pune. Delivered across the city the same day.</p>
+      <div class="cta-row">
+        <a class="btn" href="menu.html">See the menu →</a>
+        <a class="btn soft" href="#custom">Design a custom cake</a>
+      </div>
+      <div class="facts">
+        <div><b>100%</b><span>eggless options</span></div>
+        <div><b>3 hr</b><span>same-day delivery</span></div>
+        <div><b>4.8★</b><span>on Google & Zomato</span></div>
+      </div>
+    </div>
+    <div class="stage">
+      <canvas id="cake-canvas" aria-label="A two-tier strawberry cake slowly turning"></canvas>
+      <div class="tag t1"><b>Strawberry Cloud</b>₹950 / kg</div>
+      <div class="tag t2"><b>Eggless</b>no extra charge</div>
+    </div>
+  </header>
+
+  <div class="roller" id="roller"></div>
+
+  <section class="wrap">
+    <div class="head">
+      <h2>Pune's <em>favourites</em></h2>
+      <p>The ones that sell out first. Order before noon and we'll hold a box for you.</p>
+    </div>
+    <div class="grid" id="best"></div>
+  </section>
+
+  <section class="wrap" id="custom">
+    <div class="custom">
+      <div>
+        <h2>Your cake, <em>your way.</em></h2>
+        <p class="from">Custom cakes from <b>₹850</b> / kg</p>
+        <p class="lead">Birthdays, anniversaries, a Tuesday that needs it. Tell us the flavour and the mood, and we'll sketch it for you before we bake.</p>
+        <div class="cta-row"><a class="btn" href="https://wa.me/919800000000?text=Custom%20cake%20enquiry" target="_blank" rel="noopener">Start on WhatsApp</a></div>
+      </div>
+      <div class="steps">
+        <div class="step"><div><b>Pick a flavour</b><span>12 sponges, 9 fillings, all available eggless.</span></div></div>
+        <div class="step"><div><b>Choose size & design</b><span>Half kg to 5 kg tiers. Send a photo or let us surprise you.</span></div></div>
+        <div class="step"><div><b>We bake & deliver</b><span>48 hours' notice. Free delivery above ₹1,500 within 8 km.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="visit">
+    <div class="head"><h2>Come say <em>hi</em></h2></div>
+    <div class="visit">
+      <div style="background:var(--mint)"><h3>Find us</h3><p>Lane 6, Koregaon Park<br>Pune, Maharashtra 411001<br><a href="https://maps.google.com" target="_blank" rel="noopener"><u>Open in Maps</u></a></p></div>
+      <div style="background:var(--butter)"><h3>Hours</h3><ul><li>Mon – Fri <span>8 am – 10 pm</span></li><li>Sat – Sun <span>8 am – 11 pm</span></li><li>Holidays <span>Open</span></li></ul></div>
+      <div style="background:var(--lilac)"><h3>Say hello</h3><p>+91 98000 00000<br>hello@gulabibakehouse.in<br>@gulabibakehouse</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Gulabi Bakehouse · FSSAI Lic. 00000000000000</span><span>Baked with butter, not shortcuts.</span></div></footer>
+
+<script type="module">
+  import { menu, card, revealAll, roller, logo } from './site.js';
+  document.getElementById('logo').innerHTML = logo;
+  roller(document.getElementById('roller'));
+  document.getElementById('best').innerHTML = menu.filter((m) => m.tags.includes('Bestseller')).slice(0, 4).map(card).join('');
+  revealAll();
+</script>
+<script type="module" src="cake.js"></script>
+</body>
+</html>
