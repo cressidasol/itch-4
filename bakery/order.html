@@ -94,6 +94,7 @@
         <div class="grand"><span>Total</span><span id="total">₹0</span></div>
       </div>
       <button class="btn" type="submit" form="slip">Send order on WhatsApp</button>
+      <a class="btn gold" id="wa-link" target="_blank" rel="noopener" style="display:none;width:100%;justify-content:center;margin-top:12px">Your order is ready · open WhatsApp →</a>
       <p class="err" id="err" role="alert"></p>
       <p class="meta" style="margin-top:8px">Free delivery from ₹1,500 · within 8 km</p>
     </aside>
@@ -186,7 +187,11 @@
       f.get('eggless') ? 'Eggless please' : '',
       f.get('notes') && `Notes: ${f.get('notes')}`,
     ].filter(Boolean).join('\n');
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    // A real link the customer taps: embedded/sandboxed viewers block window.open
+    const a = $('wa-link');
+    a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+    a.style.display = "flex";
+    a.focus();
   });
 
   draw();

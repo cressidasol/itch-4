@@ -69,7 +69,7 @@ export function totals(lines, delivery) {
 const KEY = 'gulabi-box';
 export const cart = {
   get: () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } },
-  set: (l) => localStorage.setItem(KEY, JSON.stringify(l.filter((x) => x.qty > 0))),
+  set: (l) => { try { localStorage.setItem(KEY, JSON.stringify(l.filter((x) => x.qty > 0))); } catch { /* storage blocked: box lives only for this page */ } },
   add(name, size = 0, qty = 1) {
     const l = cart.get(), hit = l.find((x) => x.name === name && x.size === size);
     hit ? (hit.qty += qty) : l.push({ name, size, qty });
