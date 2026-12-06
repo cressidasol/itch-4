@@ -22,7 +22,9 @@ document.body.insertAdjacentHTML('afterbegin', `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="crumple" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="4" seed="7"/>
-    <feDiffuseLighting lighting-color="#fff" surfaceScale="6"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting>
+    <feDiffuseLighting lighting-color="#fff" surfaceScale="7"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting>
+    <!-- warm the grey light so creases read as apricot shadow, not dirt -->
+    <feColorMatrix type="matrix" values="0.25 0 0 0 0.75  0 0.35 0 0 0.62  0 0 0.45 0 0.5  0 0 0 1 0"/>
   </filter>
 </svg>`);
 document.querySelectorAll('.paper').forEach((el) =>
