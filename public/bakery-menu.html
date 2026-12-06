@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu — Crumb &amp; Glow Bakehouse</title>
+<meta name="description" content="Cupcakes, whole cakes, cookies, bread and pastry, with prices. Order online for pick-up or delivery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bakery.css">
+</head>
+<body>
+<main>
+<header class="page-head">
+  <span class="hand">fresh every morning</span>
+  <h1>The menu</h1>
+  <p>Prices are per piece unless it says otherwise. Whole cakes need 48 hours' notice. Add to your basket and pick a collection time at checkout.</p>
+  <div class="floaters" id="floaters" aria-hidden="true">
+    <div class="floater drop" style="--w:110px;left:6%;top:24%;--depth:-20;--r:-10deg;--delay:.2s"><img src="bakery-img/redvelvet.webp" alt=""></div>
+    <div class="floater drop" style="--w:120px;right:7%;top:18%;--depth:24;--r:12deg;--delay:.5s;--dur:11s"><img src="bakery-img/cookie.webp" alt=""></div>
+  </div>
+</header>
+<section class="halftone scallop-top" style="padding-top:50px">
+  <div class="wrap">
+    <div class="tabs" role="group" aria-label="Jump to category" id="tabs"></div>
+    <div id="menu"></div>
+    <p style="text-align:center"><a class="btn" href="bakery-order.html">Go to basket</a></p>
+  </div>
+</section>
+</main>
+<script src="bakery.js"></script>
+<script>
+const menu = document.getElementById('menu'), tabs = document.getElementById('tabs');
+tabs.innerHTML = CATS.map((c, n) => `<button type="button" data-cat="${c.id}" aria-pressed="${n === 0}">${c.name}</button>`).join('');
+menu.innerHTML = CATS.map((c) => `<div class="cat" id="${c.id}"><h2 class="cat-title">${c.name}</h2>
+  <div class="grid">${ITEMS.filter((i) => i.cat === c.id).map(cardHTML).join('')}</div></div>`).join('');
+bindCards(menu);
+tabs.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.getElementById(b.dataset.cat).scrollIntoView({ behavior: 'smooth' });
+});
+// highlight the tab for the category in view
+const catIO = new IntersectionObserver((es) => es.forEach((en) => {
+  if (en.isIntersecting) tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === en.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('.cat').forEach((c) => catIO.observe(c));
+floaters(document.getElementById('floaters'));
+</script>
+</body>
+</html>

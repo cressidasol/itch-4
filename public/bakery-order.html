@@ -3,57 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Order — Crumb TITLEamp; Glow</title>
+<title>Your order — Crumb &amp; Glow Bakehouse</title>
+<meta name="description" content="Review your basket, choose collection or delivery and a time slot, and redeem gift tokens.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="bakery.css">
 </head>
 <body>
-<header class="page-head paper">
-  <span class="kicker">Pre-order</span>
-  <h1>Your basket.</h1>
+<main>
+<header class="page-head">
+  <span class="hand">nearly there</span>
+  <h1>Your order</h1>
+  <p>Collect from the shop or have it delivered locally. Free delivery over £25.</p>
 </header>
-<section class="order paper" style="padding-top:50px">
-  <div>
-    <h2 style="margin-bottom:20px">Add a few more?</h2>
-    <div class="grid" id="items"></div>
-  </div>
-  <form class="note" id="orderForm">
-    <h3 style="color:var(--red);font-size:1.8rem">Order slip</h3>
-    <ul class="basket" id="basketList"></ul>
-    <p class="total">Total: <span id="total">£0.00</span></p>
-    <label for="name">Your name</label><input id="name" required autocomplete="name">
-    <label for="phone">Phone</label><input id="phone" type="tel" required autocomplete="tel">
-    <label for="date">Pick-up date</label><input id="date" type="date" required>
-    <label for="msg">Notes (cake message, allergies)</label><textarea id="msg" rows="2"></textarea>
-    <button class="btn" type="submit">Place order</button>
-    <p id="thanks" role="status"></p>
+<section class="halftone scallop-top" style="padding-top:50px">
+  <form class="wrap checkout" id="checkout" novalidate>
+    <div>
+      <div class="panel">
+        <h2>Basket</h2>
+        <div id="lines"></div>
+      </div>
+      <div class="panel">
+        <h2>Collection or delivery</h2>
+        <div class="seg" role="radiogroup" aria-label="Fulfilment">
+          <label><input type="radio" name="mode" value="pickup" checked> Collect in shop</label>
+          <label><input type="radio" name="mode" value="delivery"> Local delivery</label>
+        </div>
+        <div id="addr" hidden>
+          <label for="street">Street address</label><input id="street" autocomplete="street-address">
+          <div class="two"><div><label for="town">Town</label><input id="town" autocomplete="address-level2"></div>
+          <div><label for="postcode">Postcode</label><input id="postcode" autocomplete="postal-code"></div></div>
+        </div>
+        <label for="date">Date</label><input id="date" type="date" required>
+        <label id="slot-l">Time</label>
+        <div class="slots" role="radiogroup" aria-labelledby="slot-l">
+          <label><input type="radio" name="slot" value="8–10am" checked>8–10am</label>
+          <label><input type="radio" name="slot" value="10–12pm">10–12</label>
+          <label><input type="radio" name="slot" value="12–2pm">12–2pm</label>
+          <label><input type="radio" name="slot" value="2–4pm">2–4pm</label>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Your details</h2>
+        <label for="name">Full name</label><input id="name" required autocomplete="name">
+        <div class="two"><div><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+        <div><label for="phone">Phone</label><input id="phone" type="tel" required autocomplete="tel"></div></div>
+        <label for="notes">Notes <span style="font-weight:400;color:var(--cocoa)">(message on the cake, allergies)</span></label>
+        <textarea id="notes" rows="3" maxlength="300"></textarea>
+      </div>
+    </div>
+    <aside class="panel summary" style="position:sticky;top:110px" aria-live="polite">
+      <h2>Summary</h2>
+      <div class="row"><span>Subtotal</span><span id="s-sub">£0.00</span></div>
+      <div class="row"><span>Delivery</span><span id="s-del">Free</span></div>
+      <div class="row" id="s-tok-row" hidden><span>Gift token <code id="s-tok-code"></code></span><span id="s-tok">−£0.00</span></div>
+      <div class="row total"><span>Total</span><span id="s-total">£0.00</span></div>
+      <label for="code">Gift token code</label>
+      <div class="redeem"><input id="code" placeholder="CG-XXXX-XXXX" autocomplete="off"><button type="button" class="btn small light" id="apply">Apply</button></div>
+      <p class="msg" id="code-msg"></p>
+      <button class="btn" type="submit" style="width:100%;justify-content:center;margin-top:20px">Place order</button>
+      <p class="msg err" id="form-msg"></p>
+      <p style="font-size:.8rem;color:var(--cocoa);margin-top:12px">You pay when you collect, or on the doorstep for delivery. Card or cash.</p>
+    </aside>
   </form>
+  <div class="wrap" id="done" hidden></div>
 </section>
-<footer><span><b>Crumb&amp;Glow</b> — 12 Mill Lane</span><span>Made by hand, eaten by hand.</span></footer>
+</main>
 <script src="bakery.js"></script>
 <script>
-renderCards(document.getElementById('items'), ITEMS, true);
-const date = document.getElementById('date');
-date.min = new Date(Date.now() + 864e5).toISOString().slice(0, 10); // earliest: tomorrow
-function renderBasket() {
-  const b = basket.get(), rows = ITEMS.filter((i) => b[i.id]);
-  document.getElementById('basketList').innerHTML = rows.length
-    ? rows.map((i) => `<li><span>${b[i.id]} × ${i.icon} ${i.name}</span><b>${money(b[i.id] * i.price)}</b></li>`).join('')
-    : '<li><span>Basket is empty — add something on the left.</span></li>';
-  document.getElementById('total').textContent = money(rows.reduce((s, i) => s + b[i.id] * i.price, 0));
+const $ = (id) => document.getElementById(id);
+const form = $('checkout');
+const DELIVERY_FEE = 3.5, FREE_OVER = 25;
+let applied = null; // gift token code currently applied
+
+const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+$('date').min = today.toISOString().slice(0, 10);
+
+function totals() {
+  const sub = basket.subtotal();
+  const delivery = form.mode.value === 'delivery' && sub > 0 && sub < FREE_OVER ? DELIVERY_FEE : 0;
+  const tok = applied ? Math.min(tokenStore.get()[applied]?.balance || 0, sub + delivery) : 0;
+  return { sub, delivery, tok, total: sub + delivery - tok };
 }
-renderBasket();
-document.addEventListener('basket', renderBasket);
-document.getElementById('orderForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const thanks = document.getElementById('thanks');
-  if (!Object.keys(basket.get()).length) { thanks.textContent = 'Add at least one item first.'; return; }
-  // shortcut: front-end only, no order is sent anywhere; wire to a backend/email before going live
-  thanks.textContent = `Thanks ${document.getElementById('name').value}! See you on ${date.value}. Total ${document.getElementById('total').textContent}.`;
-  basket.set({}); e.target.reset(); renderBasket();
-  document.querySelectorAll('output[id^=q-]').forEach((o) => (o.textContent = 0));
+function render() {
+  const b = basket.get(), ids = Object.keys(b);
+  $('lines').innerHTML = ids.length ? ids.map((id) => {
+    const i = byId[id];
+    return `<div class="line" data-id="${id}"><img class="photo" src="${pic(i.photo, 140, 140)}" alt="" width="64" height="64">
+      <div><b>${i.name}</b><small>${money(i.price)} each</small></div>
+      <span class="qty"><button type="button" data-d="-1" aria-label="Remove one ${i.name}">&minus;</button><output>${b[id]}</output><button type="button" data-d="1" aria-label="Add one ${i.name}">+</button></span>
+      <b>${money(i.price * b[id])}</b></div>`;
+  }).join('') : `<div class="empty"><p class="hand">your basket is empty!</p><p style="margin:10px 0 18px">Have a look at what's fresh today.</p><a class="btn small" href="bakery-menu.html">Browse the menu</a></div>`;
+  const t = totals();
+  $('s-sub').textContent = money(t.sub);
+  $('s-del').textContent = t.delivery ? money(t.delivery) : 'Free';
+  $('s-tok-row').hidden = !applied;
+  $('s-tok-code').textContent = applied || '';
+  $('s-tok').textContent = '−' + money(t.tok);
+  $('s-total').textContent = money(t.total);
+}
+$('lines').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-d]'); if (!btn) return;
+  basket.add(btn.closest('.line').dataset.id, +btn.dataset.d); render();
 });
+form.addEventListener('change', (e) => {
+  if (e.target.name === 'mode') {
+    const del = e.target.value === 'delivery';
+    $('addr').hidden = !del;
+    ['street', 'town', 'postcode'].forEach((id) => ($(id).required = del));
+  }
+  render();
+});
+$('apply').addEventListener('click', () => {
+  const code = $('code').value.trim().toUpperCase(), tok = tokenStore.get()[code], msg = $('code-msg');
+  if (!tok) { applied = null; msg.className = 'msg err'; msg.textContent = "We couldn't find that code. Check it and try again."; }
+  else if (tok.balance <= 0) { applied = null; msg.className = 'msg err'; msg.textContent = 'That token has already been spent.'; }
+  else { applied = code; msg.className = 'msg ok'; msg.textContent = `${money(tok.balance)} available on this token.`; }
+  render();
+});
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const fm = $('form-msg');
+  if (!basket.count()) { fm.textContent = 'Your basket is empty.'; return; }
+  if (!form.checkValidity()) { fm.textContent = 'Please fill in the highlighted fields.'; form.reportValidity(); return; }
+  if (new Date($('date').value + 'T12:00').getDay() === 1) { fm.textContent = "We're closed on Mondays. Please pick another day."; $('date').focus(); return; }
+  fm.textContent = '';
+  const t = totals();
+  if (applied) { const all = tokenStore.get(); all[applied].balance = +(all[applied].balance - t.tok).toFixed(2); tokenStore.set(all); }
+  const no = 'CG' + Date.now().toString().slice(-6);
+  const when = `${new Date($('date').value + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, ${form.slot.value}`;
+  // shortcut: order is confirmed on screen only; connect to email/POS before taking real orders
+  form.hidden = true;
+  $('done').hidden = false;
+  $('done').innerHTML = `<div class="panel receipt" style="max-width:620px;margin:0 auto">
+    <span class="hand">thank you, ${$('name').value.split(' ')[0].replace(/[<>&"]/g, '')}!</span>
+    <h2>Order ${no} is in</h2>
+    <p style="margin:14px 0 6px">${form.mode.value === 'delivery' ? 'We’ll deliver' : 'Ready to collect'} on <b>${when}</b>.</p>
+    <p>Total to pay: <b>${money(t.total)}</b>${t.tok ? ` (after ${money(t.tok)} gift token)` : ''}</p>
+    <p style="margin-top:24px"><a class="btn" href="bakery-menu.html">Back to the menu</a></p></div>`;
+  basket.set({}); applied = null; window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+document.addEventListener('basket', render);
+render();
 </script>
 </body>
 </html>

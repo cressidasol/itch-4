@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift tokens — Crumb &amp; Glow Bakehouse</title>
+<meta name="description" content="Send a Crumb &amp; Glow gift token with a personal note. Spend it online or in the shop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bakery.css">
+</head>
+<body>
+<main>
+<header class="page-head">
+  <span class="hand">for someone sweet</span>
+  <h1>Gift tokens</h1>
+  <p>Choose an amount, pick a design and write a little note. They can spend it on anything, online or in the shop, and it never expires.</p>
+</header>
+<section class="halftone scallop-top" style="padding-top:60px">
+  <div class="wrap tokens">
+    <div class="stage3d">
+      <div class="giftcard" id="card">
+        <div class="face front" id="front">
+          <div class="top"><span class="brand">Crumb &amp; Glow</span><span class="kicker" style="color:var(--butter)">Gift token</span></div>
+          <div><div class="to" id="pv-to">For someone lovely</div><div class="amount" id="pv-amt">£25</div></div>
+        </div>
+        <div class="face back">
+          <div class="note" id="pv-note">Happy birthday! Treat yourself to something with sprinkles.</div>
+          <div><div class="code" id="pv-code">CG-····-····</div>
+          <p style="font-size:.78rem;margin-top:8px;color:var(--cocoa)" id="pv-from">From: you &middot; Spend at crumbandglow, 12 Mill Lane</p></div>
+        </div>
+        <div class="shine" aria-hidden="true"></div>
+      </div>
+      <div class="flip-hint"><button type="button" id="flip">Flip to see the back</button></div>
+    </div>
+
+    <form class="panel" id="buy" novalidate>
+      <h2>Make a token</h2>
+      <label id="amt-l">Amount</label>
+      <div class="amounts" role="radiogroup" aria-labelledby="amt-l">
+        <label><input type="radio" name="amt" value="10"><span>£10</span></label>
+        <label><input type="radio" name="amt" value="25" checked><span>£25</span></label>
+        <label><input type="radio" name="amt" value="50"><span>£50</span></label>
+        <label><input type="radio" name="amt" value="custom"><span>Other</span></label>
+      </div>
+      <div id="custom-wrap" hidden><label for="custom">Custom amount (£5–£200)</label><input id="custom" type="number" min="5" max="200" step="1" value="30"></div>
+      <label id="des-l">Design</label>
+      <div class="designs" role="radiogroup" aria-labelledby="des-l">
+        <label><input type="radio" name="design" value="1621303837174-89787a7d4729" checked><img class="photo" src="https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=240&h=150&q=70&auto=format&fit=crop" alt="Pink party cake"></label>
+        <label><input type="radio" name="design" value="1426869884541-df7117556757"><img class="photo" src="https://images.unsplash.com/photo-1426869884541-df7117556757?w=240&h=150&q=70&auto=format&fit=crop" alt="Cupcakes with cream"></label>
+        <label><input type="radio" name="design" value="1530610476181-d83430b64dcd"><img class="photo" src="https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=240&h=150&q=70&auto=format&fit=crop" alt="Croissants in the shop"></label>
+      </div>
+      <div class="two">
+        <div><label for="to">Their name</label><input id="to" required maxlength="30" placeholder="Rosie"></div>
+        <div><label for="from">Your name</label><input id="from" required maxlength="30" placeholder="Sam"></div>
+      </div>
+      <label for="toemail">Their email</label><input id="toemail" type="email" required placeholder="rosie@example.com">
+      <label for="note">Your note</label><textarea id="note" rows="3" maxlength="140">Happy birthday! Treat yourself to something with sprinkles.</textarea>
+      <button class="btn" type="submit" style="width:100%;justify-content:center;margin-top:22px" id="buy-btn">Send £25 token</button>
+      <p class="msg" id="buy-msg" role="status"></p>
+      <div id="mine-wrap" hidden style="margin-top:26px"><h3 style="color:var(--red);font-size:1.2rem;margin-bottom:6px">Tokens bought on this device</h3><ul class="mytokens" id="mine"></ul></div>
+    </form>
+  </div>
+
+  <div class="wrap" style="margin-top:90px">
+    <div class="sec-head"><div><span class="kicker">How it works</span><h2>Three steps to a happy inbox.</h2></div></div>
+    <div class="how">
+      <div class="reveal"><b>01</b><h3>Pick &amp; personalise</h3><p>Any amount from £5, one of our photo designs and a note in your words.</p></div>
+      <div class="reveal"><b>02</b><h3>We send it</h3><p>They get an email with the token and a code like CG-AB12-CD34.</p></div>
+      <div class="reveal"><b>03</b><h3>They treat themselves</h3><p>Enter the code at checkout or show it at the counter. Leftover balance stays on the token.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+<script src="bakery.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const f = $('buy'), card = $('card');
+const amount = () => f.amt.value === 'custom' ? Math.round(+$('custom').value || 0) : +f.amt.value;
+
+function preview() {
+  const a = amount();
+  $('pv-amt').textContent = '£' + a;
+  $('pv-to').textContent = $('to').value.trim() ? 'For ' + $('to').value.trim() : 'For someone lovely';
+  $('pv-note').textContent = $('note').value || ' ';
+  $('pv-from').textContent = `From: ${$('from').value.trim() || 'you'} · Spend online or at 12 Mill Lane`;
+  $('front').style.backgroundImage = `url(${pic(f.design.value, 960, 600)})`;
+  $('custom-wrap').hidden = f.amt.value !== 'custom';
+  $('buy-btn').textContent = `Send £${a} token`;
+}
+f.addEventListener('input', preview);
+f.addEventListener('change', preview);
+$('flip').addEventListener('click', () => card.classList.toggle('flipped'));
+
+// tilt + moving shine on the card (desktop pointers only)
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer: fine)').matches) {
+  const stage = card.parentElement;
+  stage.addEventListener('pointermove', (e) => {
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const flip = card.classList.contains('flipped') ? 180 : 0;
+    card.style.transform = `rotateY(${flip + (x - .5) * 16}deg) rotateX(${(.5 - y) * 12}deg)`;
+    card.style.setProperty('--sx', x * 100 + '%'); card.style.setProperty('--sy', y * 100 + '%');
+  });
+  stage.addEventListener('pointerleave', () => (card.style.transform = ''));
+  $('flip').addEventListener('click', () => (card.style.transform = ''));
+}
+
+function code() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(8));
+  const s = [...r].map((n) => A[n % A.length]).join('');
+  return `CG-${s.slice(0, 4)}-${s.slice(4)}`;
+}
+function mine() {
+  const all = Object.entries(tokenStore.get());
+  $('mine-wrap').hidden = !all.length;
+  $('mine').innerHTML = all.reverse().map(([c, t]) => `<li><span><code>${c}</code> for ${t.to.replace(/[<>&"]/g, '')}</span><span>${money(t.balance)} left</span></li>`).join('');
+}
+f.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const a = amount(), msg = $('buy-msg');
+  if (a < 5 || a > 200) { msg.className = 'msg err'; msg.textContent = 'Amount must be between £5 and £200.'; return; }
+  if (!f.checkValidity()) { msg.className = 'msg err'; msg.textContent = 'Please add both names and their email.'; f.reportValidity(); return; }
+  const c = code(), all = tokenStore.get();
+  all[c] = { amount: a, balance: a, to: $('to').value.trim(), from: $('from').value.trim(), at: Date.now() };
+  tokenStore.set(all);
+  // shortcut: no payment or email is sent; wire to a payment provider + mailer before selling real tokens
+  $('pv-code').textContent = c;
+  card.style.transform = ''; card.classList.add('flipped');
+  msg.className = 'msg ok'; msg.textContent = `Done! Code ${c} is ready. Try it at checkout.`;
+  toast('Gift token created');
+  mine();
+});
+preview(); mine(); reveal();
+</script>
+</body>
+</html>
