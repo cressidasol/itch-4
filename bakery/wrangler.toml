@@ -1,0 +1,31 @@
+name = "crumb-and-glow"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# Pages from public/; only API and photo URLs run the Worker.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/uploads/*"]
+
+# Create once with:  npx wrangler d1 create crumb-and-glow
+# then paste the database_id it prints below.
+[[d1_databases]]
+binding = "DB"
+database_name = "crumb-and-glow"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[vars]
+SHOP_NAME = "Crumb & Glow"
+SHOP_ADDRESS = "12 Mill Lane"
+CURRENCY = "£"
+COUNTRY_CODE = "44"
+SHOP_TZ = "Europe/London"
+CLOSED_DAYS = "1"
+
+# Secrets (never in this file):
+#   npx wrangler secret put ADMIN_PASSWORD
+# Optional automatic WhatsApp:
+#   npx wrangler secret put WA_TOKEN
+#   npx wrangler secret put WA_PHONE_ID

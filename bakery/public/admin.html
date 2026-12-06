@@ -284,6 +284,14 @@ $('items').addEventListener('click', async (e) => {
     $('itemForm').scrollIntoView({ behavior: 'smooth' }); $('i-name').focus();
   }
 });
+// phone photos are huge: resize to max 1400px JPEG before upload (server limit 1.5 MB)
+async function shrink(file) {
+  if (!/^image\//.test(file.type)) throw new Error('Choose a photo (JPG, PNG or WebP)');
+  const img = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(img.width, img.height));
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+}
 function resetForm() {
   $('itemForm').reset(); $('i-id').value = ''; $('formTitle').textContent = 'Add an item'; $('i-save').textContent = 'Add item'; $('i-cancel').hidden = true; showPrev();
 }
@@ -292,9 +300,8 @@ $('i-photo').addEventListener('input', showPrev);
 $('i-cancel').addEventListener('click', resetForm);
 $('i-file').addEventListener('change', async () => {
   const f = $('i-file').files[0]; if (!f) return;
-  if (f.size > 4 * 1024 * 1024) { $('i-msg').className = 'msg err'; $('i-msg').textContent = 'Photo must be under 4 MB.'; return; }
   $('i-msg').className = 'msg'; $('i-msg').textContent = 'Uploading photo…';
-  try { const r = await api('/api/admin/upload', { method: 'POST', raw: f }); $('i-photo').value = r.url; showPrev(); $('i-msg').textContent = 'Photo uploaded.'; }
+  try { const r = await api('/api/admin/upload', { method: 'POST', raw: await shrink(f) }); $('i-photo').value = r.url; showPrev(); $('i-msg').textContent = 'Photo uploaded.'; }
   catch (err) { $('i-msg').className = 'msg err'; $('i-msg').textContent = err.message; }
 });
 $('itemForm').addEventListener('submit', async (e) => {

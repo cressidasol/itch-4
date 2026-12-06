@@ -1,0 +1,21 @@
+-- Starting menu. After this the admin panel owns the menu.
+INSERT INTO items (cat, name, descr, price_p, tag, photo) VALUES
+('cupcakes', 'Red Velvet', 'Cocoa-red sponge, whipped cream cheese, red velvet crumbs.', 360, 'Bestseller', 'https://images.unsplash.com/photo-1614707267537-b85aaf00c4b7'),
+('cupcakes', 'Cherry Bakewell', 'Almond sponge, pink cherry buttercream, a glacé cherry on top.', 340, 'New', 'https://images.unsplash.com/photo-1599785209707-a456fc1337bb'),
+('cupcakes', 'Strawberries & Cream', 'Vanilla bean sponge, strawberry jam centre, white choc drizzle.', 340, '', 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e'),
+('cupcakes', 'Chocolate Fudge', 'Dark chocolate sponge, milk choc swirl, chocolate shavings.', 340, '', 'https://images.unsplash.com/photo-1550617931-e17a7b70dce2'),
+('cupcakes', 'Cookies & Cream', 'Black cocoa sponge, vanilla frosting, crushed cookie.', 360, '', 'https://images.unsplash.com/photo-1612203985729-70726954388c'),
+('cupcakes', 'Hazelnut Praline', 'Toasted hazelnut, chocolate ganache, praline crunch.', 380, '', 'https://images.unsplash.com/photo-1603532648955-039310d9ed75'),
+('cakes', 'Chocolate Drip Cake', 'Three layers of chocolate, ganache drip, piped rosettes. Serves 12.', 4200, '48h notice', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587'),
+('cakes', 'Pink Party Cake', 'Funfetti sponge, strawberry buttercream, pink drip. Serves 12.', 4600, 'Birthdays', 'https://images.unsplash.com/photo-1621303837174-89787a7d4729'),
+('cakes', 'Blackberry & Lavender', 'Lemon sponge, blackberry compote, lavender cream. Serves 10.', 4400, '', 'https://images.unsplash.com/photo-1559620192-032c4bc4674e'),
+('cakes', 'Old-Fashioned Fudge Cake', 'Grandma-style, thick fudge frosting, no fuss. Serves 10.', 3400, '', 'https://images.unsplash.com/photo-1540337706094-da10342c93d8'),
+('cookies', 'Funfetti Cookie', 'Chewy vanilla cookie loaded with sprinkles.', 260, 'Kids love', 'https://images.unsplash.com/photo-1621236378699-8597faf6a176'),
+('cookies', 'Dark Choc Chunk', 'Brown butter dough, 70% chocolate puddles, sea salt.', 280, '', 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e'),
+('cookies', 'Fudgy Brownie', 'Dense, gooey, crackly top. Gluten-free.', 320, '', 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c'),
+('cookies', 'Berry Crumble Muffin', 'Blackcurrant, buttery crumble top.', 300, '', 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa'),
+('bread', 'Butter Croissant', 'French butter, laminated over three days.', 290, 'Bestseller', 'https://images.unsplash.com/photo-1555507036-ab1f4038808a'),
+('bread', 'Pain au Chocolat', 'Two batons of dark chocolate, crisp shell.', 320, '', 'https://images.unsplash.com/photo-1483695028939-5bb13f8648b0'),
+('bread', 'Seeded Sourdough', 'Slow 36-hour ferment, sunflower & pumpkin seeds.', 580, '', 'https://images.unsplash.com/photo-1509440159596-0249088772ff'),
+('bread', 'Fruit Tartlets (box of 6)', 'Vanilla custard, seasonal fruit, edible flowers.', 1400, '', 'https://images.unsplash.com/photo-1495147466023-ac5c588e2e94'),
+('bread', 'Lattice Apple Pie', 'Bramley apples, cinnamon, all-butter pastry. Serves 8.', 1800, '', 'https://images.unsplash.com/photo-1572383672419-ab35444a6934');
