@@ -17,9 +17,10 @@
     <li><a href="index.html">Home</a></li>
     <li><a href="menu.html" aria-current="page">Menu</a></li>
     <li><a href="index.html#custom">Custom cakes</a></li>
+    <li><a href="order.html">Order</a></li>
     <li><a href="index.html#visit">Visit</a></li>
   </ul>
-  <a class="btn" href="https://wa.me/919800000000?text=Hi%20Gulabi%2C%20I%27d%20like%20to%20order" target="_blank" rel="noopener"><span class="hide-sm">Order on </span>WhatsApp</a>
+  <a class="btn gold" href="order.html"><span class="hide-sm">Your </span>box <span id="box-count"></span></a>
 </nav>
 
 <main class="wrap">
@@ -36,13 +37,12 @@
 </main>
 
 <div class="roller" id="roller" style="margin-top:80px"></div>
-<footer><div class="wrap"><span>© 2026 Gulabi Bakehouse · FSSAI Lic. 00000000000000</span><span>Baked with butter, not shortcuts.</span></div></footer>
-<div class="toast" id="toast" role="status"></div>
+<footer><div class="wrap"><span>© 2026 Gulabi Bakehouse · FSSAI Lic. 00000000000000</span><span>Baked with butter, not shortcuts. · Photos: Unsplash (placeholders)</span></div></footer>
 
 <script type="module">
-  import { menu, cats, card, revealAll, roller, logo } from './site.js';
+  import { menu, cats, card, revealAll, roller, shell, wireCards, toast } from './site.js';
   import { svg } from './icons.js';
-  document.getElementById('logo').innerHTML = logo;
+  shell();
   roller(document.getElementById('roller'));
 
   document.getElementById('floaters').innerHTML = [
@@ -66,16 +66,7 @@
     render(b.dataset.cat);
   });
   render('all');
-
-  let count = 0, timer;
-  const toast = document.getElementById('toast');
-  list.addEventListener('click', (e) => {
-    const b = e.target.closest('.add'); if (!b) return;
-    count++;
-    toast.textContent = `${b.closest('.card').querySelector('h3').textContent} added · ${count} in your box`;
-    toast.classList.add('show');
-    clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('show'), 2200);
-  });
+  wireCards(list, (name, n) => { document.getElementById('box-count').textContent = n; toast(`${name} added <a href="order.html">View box (${n}) →</a>`); });
 </script>
 </body>
 </html>

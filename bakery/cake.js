@@ -202,6 +202,95 @@ const treats = [
 ];
 treats.forEach((t) => scene.add(t.o));
 
+// Gold silk: band + bow on the bottom tier, and one loose ribbon drifting around the cake
+const silk = new THREE.MeshPhysicalMaterial({
+  color: 0xd6a443, metalness: 0.45, roughness: 0.3, sheen: 1, sheenColor: new THREE.Color(0xfff0c0),
+  sheenRoughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide,
+});
+// Flat strip along a path; at(u) returns [point, sideVector, width].
+function ribbon(n) {
+  const g = new THREE.BufferGeometry(), idx = [];
+  for (let i = 0; i < n; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  g.setIndex(idx);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n + 1) * 6), 3));
+  g.fill = (at) => {
+    const pos = g.attributes.position;
+    for (let i = 0; i <= n; i++) {
+      const [p, s, w] = at(i / n);
+      pos.setXYZ(i * 2, p.x + s.x * w, p.y + s.y * w, p.z + s.z * w);
+      pos.setXYZ(i * 2 + 1, p.x - s.x * w, p.y - s.y * w, p.z - s.z * w);
+    }
+    pos.needsUpdate = true;
+    g.computeVertexNormals();
+    return g;
+  };
+  return g;
+}
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const band = mesh(new THREE.CylinderGeometry(B.R + 0.016, B.R + 0.016, 0.24, 96, 1, true), silk);
+const bandY = B.y + 0.4;
+band.position.y = bandY;
+cake.add(band);
+const bowG = new THREE.Group();
+bowG.position.set(0, bandY, B.R + 0.03);
+const Z = v3(0, 0, 1);
+[-1, 1].forEach((d) => {
+  // loop: teardrop in the XY plane, ribbon width along Z
+  bowG.add(mesh(ribbon(60).fill((u) => {
+    const a = u * Math.PI * 2;
+    return [v3(d * (0.26 - 0.26 * Math.cos(a)) * 0.95, Math.sin(a) * 0.15 * (1 - Math.cos(a) * 0.4) + d * 0.02 * (1 - Math.cos(a)), 0.04 * (1 - Math.cos(a))), Z, 0.07];
+  }), silk));
+  // tail
+  bowG.add(mesh(ribbon(30).fill((u) => {
+    const tw = u * 0.6 * d;
+    return [v3(d * (0.05 + u * 0.22), -u * 0.48, 0.03 + u * 0.06), v3(Math.sin(tw), 0, Math.cos(tw)), 0.065];
+  }), silk));
+});
+const knot = mesh(new THREE.SphereGeometry(0.075, 20, 14), silk);
+knot.scale.set(1.25, 1, 0.75); knot.position.z = 0.03;
+bowG.add(knot);
+cake.add(bowG);
+
+const RN = 240, flowGeo = ribbon(RN);
+const flow = mesh(flowGeo, silk);
+scene.add(flow);
+const up = v3(0, 1, 0), tmp = new THREE.Vector3();
+function flowAt(t) {
+  flowGeo.fill((u) => {
+    const a = u * Math.PI * 2 * 1.35 + t * 0.22 + 0.6;
+    const r = 2.05 + Math.sin(u * 6 + t * 0.8) * 0.18;
+    const p = v3(Math.cos(a) * r, 0.55 + u * 2.6 + Math.sin(u * 9 + t) * 0.18 - 0.2, Math.sin(a) * r);
+    const th = Math.sin(u * 5 + t * 0.7) * 1.1;
+    tmp.set(Math.cos(a), 0, Math.sin(a));
+    const side = up.clone().multiplyScalar(Math.cos(th)).addScaledVector(tmp, Math.sin(th));
+    return [p, side, 0.15 * Math.pow(Math.sin(Math.PI * u), 0.4)];
+  });
+}
+flowAt(0);
+
+// Dappled sunlight: a warm spotlight projecting a canvas of light patches, as if through leaves
+const dc = document.createElement('canvas');
+dc.width = dc.height = 512;
+const dx = dc.getContext('2d');
+dx.fillStyle = '#2a1c10'; dx.fillRect(0, 0, 512, 512);
+for (let i = 0; i < 70; i++) {
+  const x = Math.random() * 512, y = Math.random() * 512, r = 14 + Math.random() * 46;
+  const gr = dx.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(255,236,200,${0.55 + Math.random() * 0.45})`); gr.addColorStop(1, 'rgba(255,236,200,0)');
+  dx.fillStyle = gr; dx.beginPath(); dx.ellipse(x, y, r, r * (0.6 + Math.random() * 0.5), Math.random() * 3, 0, 7); dx.fill();
+}
+const dTex = new THREE.CanvasTexture(dc);
+dTex.colorSpace = THREE.SRGBColorSpace;
+const spot = new THREE.SpotLight(0xffd29a, 70, 40, Math.PI / 6.5, 0.5, 1.3);
+spot.position.set(-4.5, 10, 5);
+spot.target.position.set(0, 0.8, 0);
+spot.map = dTex;
+spot.castShadow = true;
+spot.shadow.mapSize.set(1024, 1024);
+spot.shadow.bias = -0.0006;
+scene.add(spot, spot.target);
+sun.intensity = 1.4;
+
 // Ground shadow catcher
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.07 }));
 ground.rotation.x = -Math.PI / 2; ground.position.y = -1.1; ground.receiveShadow = true;
@@ -245,5 +334,8 @@ renderer.setAnimationLoop(() => {
     o.position.set(Math.cos(a) * r, y + Math.sin(t * 1.3 + p) * 0.15, Math.sin(a) * r * 0.6 - 0.5);
     o.rotation.set(0.6 + Math.sin(t * 0.5 + p) * 0.3, Math.sin(t * 0.4 + p) * 0.7, 0.2);
   });
+  flowAt(t);
+  spot.position.x = -4.5 + Math.sin(t * 0.35) * 0.7; // leaves swaying
+  spot.position.z = 5 + Math.cos(t * 0.27) * 0.5;
   renderer.render(scene, camera);
 });

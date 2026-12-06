@@ -69,3 +69,18 @@ export const icons = {
 
 export const svg = (name, ...args) =>
   `<svg viewBox="0 0 120 120" aria-hidden="true">${icons[name](...args)}</svg>`;
+
+// Gold silk bow
+export const bow = `<svg class="bow" viewBox="0 0 160 110" aria-hidden="true">
+  <defs><linearGradient id="silkg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#a8771f"/><stop offset=".3" stop-color="#f6dc98"/><stop offset=".5" stop-color="#c39434"/>
+    <stop offset=".72" stop-color="#fff0c4"/><stop offset="1" stop-color="#9c6c1a"/></linearGradient></defs>
+  <g fill="url(#silkg)" stroke="#8a5f16" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M74 52 C60 72 50 92 42 106 L56 102 L60 110 C66 92 72 74 80 56Z"/>
+    <path d="M86 52 C100 72 110 92 118 106 L104 102 L100 110 C94 92 88 74 80 56Z"/>
+    <path d="M78 46 C58 20 20 8 12 26 C6 42 34 60 78 54Z"/>
+    <path d="M82 46 C102 20 140 8 148 26 C154 42 126 60 82 54Z"/>
+    <rect x="70" y="40" width="20" height="18" rx="7"/>
+  </g>
+  <path d="M24 26 C34 20 52 28 66 42 M136 26 C126 20 108 28 94 42" fill="none" stroke="#fff6d8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+</svg>`;

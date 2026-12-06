@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order · Gulabi Bakehouse</title>
+<meta name="description" content="Fill your box, pick a time and send your order to Gulabi Bakehouse on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav">
+  <a class="logo" href="index.html"><span id="logo"></span>Gulabi <em>Bakehouse</em></a>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="index.html#custom">Custom cakes</a></li>
+    <li><a href="order.html" aria-current="page">Order</a></li>
+  </ul>
+  <a class="btn gold" href="menu.html">Add more</a>
+</nav>
+
+<main class="wrap">
+  <header class="order-hero">
+    <span class="eyebrow"><i></i>Orders before 12 pm go out today</span>
+    <h1>Fill your <em>box.</em></h1>
+  </header>
+
+  <div class="order">
+    <form class="slip paper" id="slip" novalidate>
+      <div class="slip-ribbon" aria-hidden="true"></div>
+      <span id="bow-slot"></span>
+      <h2>Order slip</h2>
+      <p class="sub">Write it down, we'll bake it. Payment on delivery or UPI.</p>
+
+      <fieldset>
+        <legend>What's going in</legend>
+        <div class="row three">
+          <label>Item<select id="pick"></select></label>
+          <label>Size<select id="size"><option value="0">½ kg</option><option value="1">1 kg</option></select></label>
+          <label>Qty<input id="qty" type="number" min="1" max="20" value="1"></label>
+          <button type="button" class="btn" id="add">Add</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pickup or delivery</legend>
+        <div class="choice">
+          <label><input type="radio" name="mode" value="delivery" checked> Deliver to me</label>
+          <label><input type="radio" name="mode" value="pickup"> I'll pick it up</label>
+        </div>
+        <label id="addr-wrap" style="margin-top:14px">Delivery address<textarea name="address" id="address" rows="2" placeholder="Flat, building, street, area" required></textarea></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>When</legend>
+        <div class="row">
+          <label>Date<input type="date" name="date" id="date" required></label>
+          <label>Time<select name="slot" required>
+            <option>9 – 11 am</option><option>11 am – 1 pm</option><option>1 – 4 pm</option><option selected>4 – 7 pm</option><option>7 – 10 pm</option>
+          </select></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>About you</legend>
+        <div class="row">
+          <label>Name<input name="name" autocomplete="name" required maxlength="60"></label>
+          <label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile" required></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Little details</legend>
+        <div class="row">
+          <label>Message on the cake<input name="message" maxlength="40" placeholder="Happy birthday, Meera!"></label>
+          <label>Anything else<input name="notes" maxlength="200" placeholder="Less sweet, no nuts…"></label>
+        </div>
+        <div class="choice" style="margin-top:14px"><label><input type="checkbox" name="eggless" checked> Make it eggless</label></div>
+      </fieldset>
+    </form>
+
+    <aside class="receipt paper torn" aria-live="polite">
+      <div class="stamp">FRESH<br>BAKED<br>TODAY</div>
+      <h3>Gulabi Bakehouse</h3>
+      <p class="meta">Your box</p>
+      <ul class="lines" id="lines"></ul>
+      <div class="sum">
+        <div><span>Subtotal</span><span id="sub">₹0</span></div>
+        <div><span>Delivery</span><span id="ship">₹0</span></div>
+        <div class="grand"><span>Total</span><span id="total">₹0</span></div>
+      </div>
+      <button class="btn" type="submit" form="slip">Send order on WhatsApp</button>
+      <p class="err" id="err" role="alert"></p>
+      <p class="meta" style="margin-top:8px">Free delivery from ₹1,500 · within 8 km</p>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Gulabi Bakehouse · FSSAI Lic. 00000000000000</span><span>Baked with butter, not shortcuts. · Photos: Unsplash (placeholders)</span></div></footer>
+
+<script type="module">
+  import { menu, cats, cart, find, inr, lineLabel, totals, shell } from './site.js';
+  import { bow } from './icons.js';
+  shell();
+  document.getElementById('bow-slot').outerHTML = bow;
+
+  const WHATSAPP = '919800000000'; // bakery's WhatsApp number
+  const $ = (id) => document.getElementById(id);
+  const form = $('slip'), pick = $('pick'), size = $('size');
+
+  // Drop anything in storage that isn't on the menu any more
+  let lines = cart.get().filter((l) => find(l.name) && find(l.name).p[l.size] && l.qty > 0);
+
+  pick.innerHTML = Object.entries(cats).map(([k, v]) =>
+    `<optgroup label="${v.name}">${menu.filter((m) => m.cat === k).map((m) => `<option>${m.name}</option>`).join('')}</optgroup>`).join('');
+  const syncSize = () => { size.disabled = find(pick.value).p.length < 2; if (size.disabled) size.value = '0'; };
+  pick.addEventListener('change', syncSize); syncSize();
+
+  const mode = () => form.mode.value;
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $('date').min = today; $('date').value = today;
+
+  function draw() {
+    cart.set(lines);
+    const ul = $('lines');
+    ul.innerHTML = lines.length ? '' : '<li class="empty">Nothing yet. Add something sweet.</li>';
+    lines.forEach((l, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span></span><span class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="One less">−</button><span>${l.qty}</span><button type="button" data-i="${i}" data-d="1" aria-label="One more">+</button></span><b>${inr(find(l.name).p[l.size] * l.qty)}</b>`;
+      li.firstChild.textContent = lineLabel(l);
+      ul.append(li);
+    });
+    const t = totals(lines, mode() === 'delivery');
+    $('sub').textContent = inr(t.sub);
+    $('ship').textContent = mode() === 'pickup' ? 'Pickup' : t.ship ? inr(t.ship) : 'Free';
+    $('total').textContent = inr(t.total);
+  }
+
+  $('add').addEventListener('click', () => {
+    const qty = Math.min(20, Math.max(1, parseInt($('qty').value, 10) || 1));
+    const name = pick.value, s = +size.value;
+    const hit = lines.find((l) => l.name === name && l.size === s);
+    hit ? (hit.qty += qty) : lines.push({ name, size: s, qty });
+    $('err').textContent = '';
+    draw();
+  });
+  $('lines').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    lines[b.dataset.i].qty += +b.dataset.d;
+    lines = lines.filter((l) => l.qty > 0);
+    draw();
+  });
+  form.addEventListener('change', (e) => {
+    if (e.target.name !== 'mode') return;
+    const d = mode() === 'delivery';
+    $('addr-wrap').hidden = !d; $('address').required = d;
+    draw();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!lines.length) { $('err').textContent = 'Your box is empty. Add at least one item.'; return; }
+    if (!form.checkValidity()) { $('err').textContent = 'A few details are missing on the slip.'; form.reportValidity(); return; }
+    $('err').textContent = '';
+    const f = new FormData(form), t = totals(lines, mode() === 'delivery');
+    const msg = [
+      `New order for Gulabi Bakehouse`,
+      ...lines.map((l) => `• ${l.qty} × ${lineLabel(l)} = ${inr(find(l.name).p[l.size] * l.qty)}`),
+      `Subtotal ${inr(t.sub)} · Delivery ${inr(t.ship)} · Total ${inr(t.total)}`,
+      mode() === 'delivery' ? `Deliver to: ${f.get('address')}` : 'Pickup from the shop',
+      `When: ${f.get('date')}, ${f.get('slot')}`,
+      `Name: ${f.get('name')} · ${f.get('phone')}`,
+      f.get('message') && `On the cake: "${f.get('message')}"`,
+      f.get('eggless') ? 'Eggless please' : '',
+      f.get('notes') && `Notes: ${f.get('notes')}`,
+    ].filter(Boolean).join('\n');
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  });
+
+  draw();
+</script>
+</body>
+</html>

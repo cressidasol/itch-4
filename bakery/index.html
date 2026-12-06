@@ -17,9 +17,10 @@
     <li><a href="index.html" aria-current="page">Home</a></li>
     <li><a href="menu.html">Menu</a></li>
     <li><a href="#custom">Custom cakes</a></li>
+    <li><a href="order.html">Order</a></li>
     <li><a href="#visit">Visit</a></li>
   </ul>
-  <a class="btn" href="https://wa.me/919800000000?text=Hi%20Gulabi%2C%20I%27d%20like%20to%20order" target="_blank" rel="noopener"><span class="hide-sm">Order on </span>WhatsApp</a>
+  <a class="btn gold" href="order.html"><span class="hide-sm">Your </span>box <span id="box-count"></span></a>
 </nav>
 
 <main>
@@ -56,12 +57,12 @@
   </section>
 
   <section class="wrap" id="custom">
-    <div class="custom">
+    <div class="custom"><span id="bow-slot"></span>
       <div>
         <h2>Your cake, <em>your way.</em></h2>
         <p class="from">Custom cakes from <b>₹850</b> / kg</p>
         <p class="lead">Birthdays, anniversaries, a Tuesday that needs it. Tell us the flavour and the mood, and we'll sketch it for you before we bake.</p>
-        <div class="cta-row"><a class="btn" href="https://wa.me/919800000000?text=Custom%20cake%20enquiry" target="_blank" rel="noopener">Start on WhatsApp</a></div>
+        <div class="cta-row"><a class="btn gold" href="order.html">Start your order</a><a class="btn soft" href="https://wa.me/919800000000?text=Custom%20cake%20enquiry" target="_blank" rel="noopener">Ask on WhatsApp</a></div>
       </div>
       <div class="steps">
         <div class="step"><div><b>Pick a flavour</b><span>12 sponges, 9 fillings, all available eggless.</span></div></div>
@@ -81,13 +82,17 @@
   </section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 Gulabi Bakehouse · FSSAI Lic. 00000000000000</span><span>Baked with butter, not shortcuts.</span></div></footer>
+<footer><div class="wrap"><span>© 2026 Gulabi Bakehouse · FSSAI Lic. 00000000000000</span><span>Baked with butter, not shortcuts. · Photos: Unsplash (placeholders)</span></div></footer>
 
 <script type="module">
-  import { menu, card, revealAll, roller, logo } from './site.js';
-  document.getElementById('logo').innerHTML = logo;
+  import { menu, card, revealAll, roller, shell, wireCards, toast } from './site.js';
+  import { bow } from './icons.js';
+  shell();
+  document.getElementById('bow-slot').outerHTML = bow;
   roller(document.getElementById('roller'));
-  document.getElementById('best').innerHTML = menu.filter((m) => m.tags.includes('Bestseller')).slice(0, 4).map(card).join('');
+  const best = document.getElementById('best');
+  best.innerHTML = menu.filter((m) => m.tags.includes('Bestseller')).slice(0, 4).map(card).join('');
+  wireCards(best, (name, n) => { document.getElementById('box-count').textContent = n; toast(`${name} added <a href="order.html">View box (${n}) →</a>`); });
   revealAll();
 </script>
 <script type="module" src="cake.js"></script>
