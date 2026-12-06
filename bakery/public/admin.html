@@ -144,6 +144,9 @@
     </section>
   </main>
 </div>
+<div id="waBar" class="toast show" style="visibility:visible;display:flex;gap:14px;align-items:center" hidden role="status">
+  <span>Message ready.</span><a id="waLink" class="btn small wa" target="_blank" rel="noopener" href="#">Open WhatsApp</a>
+  <button type="button" onclick="this.parentElement.hidden=true" style="background:none;border:0;color:inherit;cursor:pointer;font-size:1.2rem" aria-label="Close">&times;</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -183,12 +186,15 @@ document.querySelector('.bar nav').addEventListener('click', (e) => {
 });
 
 // WhatsApp: open a tab during the click (so popup blockers allow it), then point it at wa.me or close it if the server sent automatically.
-function waWindow() { return window.open('about:blank', '_blank'); }
+function waWindow() { try { return window.open('about:blank', '_blank'); } catch { return null; } }
 function finishWa(w, r) {
   if (r.sent) { w?.close(); toast('WhatsApp message sent'); return; }
   if (!r.wa_link) { w?.close(); return; }
-  if (w) w.location = r.wa_link; else window.location.href = r.wa_link;
+  if (w) { w.location = r.wa_link; return; }
+  // popup blocked: offer the link instead of leaving the admin page
+  $('waBar').hidden = false; $('waLink').href = r.wa_link;
 }
+document.addEventListener('click', (e) => { if (e.target.id === 'waLink') $('waBar').hidden = true; });
 
 // ---------- orders ----------
 let orders = [], seen = null, filter = 'open';
