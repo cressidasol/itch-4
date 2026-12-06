@@ -54,11 +54,29 @@
   .shadow{position:absolute;bottom:40px;width:320px;height:60px;border-radius:50%;background:radial-gradient(rgba(94,15,30,.35),transparent 70%);filter:blur(4px)}
 
   /* floating 3D blobs */
-  .float{position:absolute;border-radius:50%;animation:bob 6s ease-in-out infinite;pointer-events:none}
-  .float.c{width:90px;height:90px;background:radial-gradient(circle at 30% 30%,#c6f8ff,var(--cyan) 50%,#0b8fa0);top:12%;right:8%;box-shadow:0 20px 40px rgba(31,209,230,.4)}
-  .float.a{width:56px;height:56px;background:radial-gradient(circle at 30% 30%,#fff3e6,var(--apricot) 55%,#e27a3e);bottom:14%;left:46%;animation-delay:-2s}
-  .float.r{width:38px;height:38px;background:radial-gradient(circle at 30% 30%,#ff9aa8,var(--red) 60%);top:22%;left:52%;animation-delay:-4s}
-  @keyframes bob{50%{transform:translateY(-22px) rotate(20deg)}}
+  /* floating grainy spheres: gradient body + stippled shading + dithered shadow that stays on the "paper" */
+  .float{--speck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 0 0 -1.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+    --d:0s;position:absolute;border-radius:50%;animation:bob 6s ease-in-out var(--d) infinite;pointer-events:none}
+  .float::before,.float::after{content:"";position:absolute;border-radius:50%;background:var(--shade)}
+  /* stippled shading: speckles dense at the shadow edge, none at the highlight */
+  .float::before{inset:0;opacity:.85;
+    -webkit-mask:var(--speck),radial-gradient(circle at 30% 26%,transparent 22%,#000 90%);
+    mask:var(--speck),radial-gradient(circle at 30% 26%,transparent 22%,#000 90%);-webkit-mask-size:110px,100%;mask-size:110px,100%;-webkit-mask-composite:source-in;mask-composite:intersect}
+  /* dithered cast shadow on the paper */
+  .float::after{left:0;right:-40%;top:122%;height:36%;z-index:-1;opacity:.95;
+    -webkit-mask:var(--speck),radial-gradient(closest-side,#000 35%,transparent 90%);
+    mask:var(--speck),radial-gradient(closest-side,#000 35%,transparent 90%);-webkit-mask-size:90px,100%;mask-size:90px,100%;-webkit-mask-composite:source-in;mask-composite:intersect;
+    animation:ground 6s ease-in-out var(--d) infinite}
+  .float.c{--shade:#0b6f7c;width:120px;height:120px;top:9%;right:7%;
+    background:radial-gradient(circle at 30% 26%,#f2feff 0,#9cf0fa 14%,var(--cyan) 42%,#0aa3b6 70%,#06606d 100%);
+    box-shadow:inset -14px -18px 30px rgba(4,60,70,.45),inset 8px 8px 18px rgba(255,255,255,.5),0 0 60px rgba(31,209,230,.35)}
+  .float.a{--shade:#a14a1c;--d:-2s;width:62px;height:62px;bottom:16%;left:10%;
+    background:radial-gradient(circle at 30% 26%,#fff6ec,var(--apricot) 45%,#d9692f 100%);box-shadow:inset -8px -10px 16px rgba(120,40,10,.35)}
+  .float.r{--shade:#5E0F1E;--d:-4s;width:42px;height:42px;top:22%;left:52%;
+    background:radial-gradient(circle at 30% 26%,#ffb3bd,#c8344b 45%,var(--red-deep) 100%);box-shadow:inset -6px -7px 12px rgba(40,0,10,.4)}
+  @keyframes bob{50%{transform:translateY(-24px)}}
+  /* counter the bob so the shadow stays put, shrinking and fading as the ball lifts */
+  @keyframes ground{50%{transform:translateY(24px) scale(.7);opacity:.4}}
 
   /* menu */
   section{padding:110px 5vw}
